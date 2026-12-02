@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>购房决策系统 Pro · 修正版</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#6b778c;--line:#e4e9f1;--primary:#2563eb;--primary2:#eff6ff;--green:#16a34a;--orange:#d97706;--red:#dc2626;--dark:#0f172a;--shadow:0 10px 30px rgba(15,23,42,.07)}
+html,body{height:100%;overflow:hidden}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.top{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:50}.logo{font-weight:900;font-size:20px}.logo span{color:var(--primary)}.top-sub{margin-left:14px;color:var(--muted);font-size:12px}
+.layout{max-width:1500px;margin:auto;display:flex}.sidebar{width:230px;flex:none;position:sticky;top:68px;height:calc(100vh - 68px);padding:16px 12px;background:#fff;border-right:1px solid var(--line);overflow:auto}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;text-align:left;color:#64748b;border-radius:11px;padding:11px 13px;font-weight:700}.nav button:hover,.nav button.active{background:#eaf1ff;color:var(--primary)}
+main{flex:1;min-width:0;padding:24px;height:calc(100vh - 68px);overflow:auto;scrollbar-width:none}main::-webkit-scrollbar{width:0;height:0}.page{display:none}.page.active{display:block}
+.hero{padding:28px;border-radius:24px;background:linear-gradient(135deg,#0f172a,#1d4ed8 75%,#60a5fa);color:#fff;margin-bottom:18px;box-shadow:var(--shadow)}.hero h1{margin:0 0 6px;font-size:29px}.hero p{margin:0;color:#dbeafe}.hero .btn{margin-top:17px}
+.btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:10px;padding:9px 14px;font-weight:800}.btn:hover{filter:brightness(.98)}.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn.green{background:var(--green);border-color:var(--green);color:#fff}.btn.dark{background:var(--dark);border-color:var(--dark);color:#fff}.btn.small{padding:6px 9px;font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 4px 18px rgba(15,23,42,.04)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:22px 0 11px}.section h2{margin:0;font-size:20px}.muted,.small{color:var(--muted)}.small{font-size:12px}
+.kpis{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:12px}.kpi{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}.kpi label{display:block;color:var(--muted);font-size:12px}.kpi strong{font-size:25px;display:block;margin:2px 0 5px}
+.bar{height:8px;background:#edf1f6;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary);width:0}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.num{width:30px;height:30px;border-radius:50%;background:#eaf1ff;color:var(--primary);display:grid;place-items:center;font-weight:900}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.field label{display:block;font-size:12px;color:#64748b;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#8bb0ff}
+.progress{height:9px;background:#e9eef5;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--primary);transition:.2s}.q-slider{width:100%;margin:9px 0 2px;accent-color:var(--primary);cursor:grab}.q-slider:active{cursor:grabbing}.q-jump{display:flex;justify-content:space-between;align-items:center;gap:10px}.q-jump .small{white-space:nowrap}.options{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.option{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px;text-align:left}.option.multi{min-height:46px}.option.selected{border-color:var(--primary);background:var(--primary2);color:var(--primary);font-weight:800}
+.tag{display:inline-block;padding:3px 8px;border-radius:99px;background:#eef4ff;color:#2457c5;font-size:11px;font-weight:800;margin:2px}.result{background:#f7faff;border:1px solid #d9e6ff;border-radius:15px;padding:15px}
+.upload{border:2px dashed #cbd5e1;border-radius:14px;padding:16px;text-align:center}.upload input{max-width:100%}.preview{display:block;max-width:100%;max-height:230px;margin:12px auto 0;border-radius:10px}
+.house-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.house-fields input{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px}
+.ocr-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.ocr-status{min-height:22px;color:#64748b;font-size:12px;margin-top:7px}.compare-table{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:left}th{background:#f8fafc}
+.score{font-size:40px;font-weight:950}.good{color:var(--green)}.warn{color:var(--orange)}.bad{color:var(--red)}.stress-title{font-size:42px;font-weight:950;line-height:1.2;margin:4px 0 16px}.stress-title.level1{color:#15803d;background:#f0fdf4;border:2px solid #86efac}.stress-title.level2{color:#1d4ed8;background:#eff6ff;border:2px solid #93c5fd}.stress-title.level3{color:#a16207;background:#fefce8;border:2px solid #fde047}.stress-title.level4{color:#be123c;background:#fff1f2;border:2px solid #fda4af}.stress-title.level5{color:#7f1d1d;background:#fee2e2;border:2px solid #f87171}.stress-title{padding:18px 20px;border-radius:16px}.q-hint{margin-top:8px;color:#64748b;font-size:12px}.share-editor{width:100%;height:320px;resize:vertical;line-height:1.5}.sharecard .share-custom{white-space:pre-wrap;line-height:1.7}.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tool{text-decoration:none;color:inherit}.tool .card{height:100%}.icon{font-size:27px}
+.notes{display:grid;gap:11px}.note{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.note-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.sharecard{max-width:430px;margin:auto;border-radius:22px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}.share-head{background:linear-gradient(135deg,#111827,#2563eb);color:#fff;padding:22px}.share-body{padding:19px}.sharecard.compact{max-width:720px}.sharecard.compact .share-head{padding:14px 16px}.sharecard.compact .share-head h2{font-size:18px;margin:2px 0}.sharecard.compact .share-head p{font-size:11px;margin:0}.sharecard.compact .share-body{padding:12px}.share-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.share-item{padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#f8fafc;line-height:1.4}.share-item b{display:block;font-size:10px;color:#64748b;margin-bottom:1px}.share-item span{font-size:12px;word-break:break-word}.share-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}@media(max-width:720px){.share-grid{grid-template-columns:1fr}}
+.radar-wrap{display:flex;justify-content:center}.radar-wrap canvas{max-width:100%;height:auto}
+.toast{position:fixed;z-index:100;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:#172033;color:#fff;padding:9px 15px;border-radius:10px;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}summary{cursor:pointer;font-weight:800}.check{display:flex;gap:8px;padding:7px 0}
+.notice{padding:10px 12px;border-radius:10px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;font-size:12px}
+@media(max-width:1050px){.grid,.grid2,.grid4,.kpis,.timeline,.tools{grid-template-columns:repeat(2,1fr)}.house-fields{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){#share .grid2{grid-template-columns:1fr}.top{padding:0 13px}.top-sub{display:none}.layout{display:block}.sidebar{width:100%;height:auto;position:sticky;top:68px;z-index:40;padding:5px 7px;border-right:0;border-bottom:1px solid var(--line)}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}main{padding:13px;height:calc(100vh - 68px);overflow:auto;scrollbar-width:none}main::-webkit-scrollbar{width:0;height:0}.hero{padding:21px}.hero h1{font-size:24px}.grid,.grid2,.grid4,.kpis,.timeline,.tools,.form,.options,.house-fields{grid-template-columns:1fr}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo">购房<span>决策系统 Pro</span></div><div class="top-sub">单文件 · 本地保存 · OCR识别 · 综合决策</div></header>
+<div class="layout">
+<aside class="sidebar">
+<nav class="nav" id="nav">
+<button class="active" data-page="home">01 首页</button>
+<button data-page="guide">02 购房指南</button>
+<button data-page="quiz">03 需求定位</button>
+<button data-page="areas">04 城市片区</button>
+<button data-page="compare">05 房源对比</button>
+<button data-page="finance">06 贷款税费</button>
+<button data-page="tools">07 工具箱</button>
+<button data-page="notes">08 房源笔记</button>
+<button data-page="share">09 分享卡片</button>
+</nav>
+</aside>
+<main>
+<section class="page active" id="home">
+<div class="hero"><h1>购房决策驾驶舱</h1><p>先确定财务边界，再定位城市与片区，最后比较真实房源。系统给出的是结构化参考，不替你做最终购买决定。</p><button class="btn" data-go="quiz">开始购房定位</button></div>
+<div class="kpis">
+<div class="kpi"><label>画像完成度</label><strong id="kpiComplete">0%</strong><div class="bar"><i id="kpiBar"></i></div></div>
+<div class="kpi"><label>目标城市</label><strong id="kpiCity">未设置</strong></div>
+<div class="kpi"><label>预算</label><strong id="kpiBudget">未设置</strong></div>
+<div class="kpi"><label>房源笔记</label><strong id="kpiNotes">0</strong></div>
+</div>
+<div class="section"><h2>四步决策路径</h2></div>
+<div class="timeline">
+<div class="card"><div class="num">1</div><h3>算清预算</h3><p class="muted">首付、贷款、月供、契税、装修和应急资金一起考虑。</p></div>
+<div class="card"><div class="num">2</div><h3>定位区域</h3><p class="muted">从工作地、家庭需求和预算反推生活半径。</p></div>
+<div class="card"><div class="num">3</div><h3>核验房源</h3><p class="muted">OCR只负责提取，价格和产权等关键字段必须复核。</p></div>
+<div class="card"><div class="num">4</div><h3>交易检查</h3><p class="muted">合同、权属、抵押、查封、税费和交付条件逐项确认。</p></div>
+</div>
+</section>
+
+<section class="page" id="guide">
+<div class="hero"><h1>详细购房指南</h1><p>按照实际交易顺序拆解，重点提示容易被忽略的风险。</p></div>
+<div id="guideBox"></div>
+</section>
+
+<section class="page" id="quiz">
+<div class="hero"><h1>超详细购房需求定位</h1><p>预算每25万元一个区间；答案保存在浏览器本地，可随时修改。</p></div>
+<div class="card"><div class="q-jump"><span class="small" id="qJumpLabel">拖动进度条快速跳题</span><span class="small" id="qJumpValue">1 / 1</span></div><input id="qSlider" class="q-slider" type="range" min="0" max="0" step="1" value="0" aria-label="拖动跳转问答"><div id="questionBox"></div><div style="display:flex;justify-content:space-between;margin-top:15px"><button class="btn" id="qPrev">上一题</button><button class="btn primary" id="qNext">下一题</button></div></div>
+<div id="profileBox" style="margin-top:14px"></div><div style="margin-top:10px"><button class="btn small" id="resetAnswers">清空需求画像，重新开始</button></div>
+</section>
+
+<section class="page" id="areas">
+<div class="hero"><h1>城市 → 片区智能筛选</h1><p>根据你的画像计算规则匹配度。不是房价预测，也不代表片区未来涨跌。</p></div>
+<div id="areaBox"></div>
+</section>
+
+<section class="page" id="compare"><div class="hero"><h1>房源对比 · 一键 OCR</h1><p>支持点击上传、拖拽、Ctrl+V 贴图；一次点击同时识别 A+B，并进行两遍图像增强。</p></div><div class="notice">OCR只负责文字提取。产权、抵押、查封、共有和真实成交价等关键事项必须通过正式资料核验。</div><div class="grid2" style="margin-top:14px"><div class="card"><h2>房源 A</h2><div class="upload" tabindex="0"><input type="file" accept="image/*" id="imgA"><div class="small">点击上传 / 拖入图片 / Ctrl+V 粘贴</div><img id="previewA" class="preview hidden"></div><div id="statusA" class="ocr-status"></div><div class="field"><label>OCR 原文</label><textarea id="rawA" rows="8"></textarea></div><h3>确认字段</h3><div id="fieldsA" class="house-fields"></div></div><div class="card"><h2>房源 B</h2><div class="upload" tabindex="0"><input type="file" accept="image/*" id="imgB"><div class="small">点击上传 / 拖入图片 / Ctrl+V 粘贴</div><img id="previewB" class="preview hidden"></div><div id="statusB" class="ocr-status"></div><div class="field"><label>OCR 原文</label><textarea id="rawB" rows="8"></textarea></div><h3>确认字段</h3><div id="fieldsB" class="house-fields"></div></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><button class="btn primary" id="runOCRAll">一键识别 A+B</button><button class="btn" id="parseBoth">从文字重新提取字段</button><button class="btn" id="clearOCR">清空</button><button class="btn green" id="compareBtn">生成综合对比</button></div><div id="compareBox"></div></section>
+
+<section class="page" id="finance">
+<div class="hero"><h1>首付 · 贷款 · 契税 · 月供压力</h1><p>用于预算测算。银行实际贷款审批、利率和税务适用条件以办理时的实际结果为准。</p></div>
+<div class="grid2">
+<div class="card"><h2>贷款测算</h2><div class="form">
+<div class="field"><label>总价（万元）</label><input id="loanPrice" type="number" value="300"></div>
+<div class="field"><label>首付比例（%）</label><input id="loanDown" type="number" value="30"></div>
+<div class="field"><label>年利率（%）</label><input id="loanRate" type="number" step=".01" value="3.2"></div>
+<div class="field"><label>期限（年）</label><input id="loanYears" type="number" value="30"></div>
+</div><button class="btn primary" id="loanCalc" style="margin-top:12px">计算</button><div id="loanOut" class="result" style="margin-top:12px"></div></div>
+<div class="card"><h2>契税估算</h2><div class="form">
+<div class="field"><label>计税价格（万元）</label><input id="taxPrice" type="number" value="300"></div>
+<div class="field"><label>面积（㎡）</label><input id="taxArea" type="number" value="90"></div>
+<div class="field"><label>家庭住房</label><select id="taxHome"><option value="unique">家庭唯一住房</option><option value="second">家庭第二套住房</option></select></div>
+</div><button class="btn primary" id="taxCalc" style="margin-top:12px">估算</button><div id="taxOut" class="result" style="margin-top:12px"></div><p class="small">内置的是国家层面现行契税优惠规则的基础计算逻辑；当地执行、家庭住房认定等请以办理时税务口径为准。</p></div>
+</div>
+<div class="section"><h2>月供承受力</h2></div>
+<div class="card"><div class="form">
+<div class="field"><label>家庭月可支配收入（元）</label><input id="income" type="number" value="15000"></div>
+<div class="field"><label>其他固定月支出（元）</label><input id="fixedExpense" type="number" value="4000"></div>
+<div class="field"><label>希望月供占收入上限（%）</label><input id="payRatio" type="number" value="40"></div>
+</div><button class="btn" id="stressCalc" style="margin-top:12px">压力测试</button><div id="stressOut" class="result" style="margin-top:12px"></div></div>
+</section>
+
+<section class="page" id="tools">
+<div class="hero"><h1>购房工具箱</h1><p>外部平台作为导航入口，信息请回到官方或对应平台核验。</p></div>
+<div class="tools">
+<a class="tool" href="https://www.ke.com/" target="_blank" rel="noopener"><div class="card"><div class="icon">🏠</div><h3>贝壳找房</h3><p class="muted">房源/小区</p></div></a>
+<a class="tool" href="https://map.amap.com/" target="_blank" rel="noopener"><div class="card"><div class="icon">🗺️</div><h3>高德地图</h3><p class="muted">通勤/周边</p></div></a>
+<a class="tool" href="https://www.xiaohongshu.com/" target="_blank" rel="noopener"><div class="card"><div class="icon">📕</div><h3>小红书</h3><p class="muted">居住体验</p></div></a>
+<a class="tool" href="https://www.gov.cn/" target="_blank" rel="noopener"><div class="card"><div class="icon">🏛️</div><h3>中国政府网</h3><p class="muted">政策原文</p></div></a>
+<a class="tool" href="https://www.pbc.gov.cn/" target="_blank" rel="noopener"><div class="card"><div class="icon">🏦</div><h3>中国人民银行</h3><p class="muted">金融信息</p></div></a>
+<a class="tool" href="https://www.baidu.com/" target="_blank" rel="noopener"><div class="card"><div class="icon">🔎</div><h3>百度</h3><p class="muted">资料检索</p></div></a>
+</div>
+</section>
+
+<section class="page" id="notes">
+<div class="hero"><h1>房源笔记</h1><p>每套房单独记录事实、优点、缺点和风险，数据保存在本机浏览器。</p></div>
+<div class="card"><div class="form"><div class="field"><label>标题</label><input id="noteTitle" placeholder="例如：XX小区 89㎡三房"></div><div class="field"><label>价格/位置</label><input id="noteMeta" placeholder="320万 / 历下区"></div></div><div class="field" style="margin-top:10px"><label>记录</label><textarea id="noteBody" rows="6" placeholder="采光、噪音、楼栋、物业、停车、卖方报价、谈价空间……"></textarea></div><button class="btn primary" id="saveNote" style="margin-top:10px">保存</button></div>
+<div class="section"><h2>已保存</h2><button class="btn small" id="clearNotes">清空</button></div><div id="noteBox" class="notes"></div>
+</section>
+
+<section class="page" id="share">
+<div class="hero"><h1>手机分享卡片</h1><p>生成适合微信/聊天工具阅读的购房画像摘要，支持系统分享或复制。</p></div>
+<div class="grid2"><div class="card"><h2>分享文字</h2><textarea id="shareText" class="share-editor" rows="7" placeholder="可直接编辑分享内容，然后点击“生成”同步到右侧画像"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" id="makeShare">生成</button><button class="btn green" id="nativeShare">一键转发</button><button class="btn" id="copyShare">复制</button></div></div><div id="shareBox"></div></div>
+</section>
+</main></div>
+<div id="toast" class="toast"></div>
+
+<script>
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const num=x=>{let n=parseFloat(String(x??'').replace(/,/g,'').replace(/[^\d.-]/g,''));return Number.isFinite(n)?n:0};
+const money=x=>Math.round(x||0).toLocaleString('zh-CN');
+const toast=x=>{let e=$('#toast');if(!e)return;e.textContent=x;e.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>e.classList.remove('show'),2200)};
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')}catch(e){return d}};
+const S={a:get('house_answers_v5',{}),notes:get('house_notes_v4',[]),qi:0,h:{A:{},B:{}},files:{A:null,B:null}};
+const save=()=>{localStorage.setItem('house_answers_v5',JSON.stringify(S.a));localStorage.setItem('house_notes_v4',JSON.stringify(S.notes))};
+const go=id=>{$$('.page').forEach(x=>x.classList.toggle('active',x.id===id));$$('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='areas')areas();if(id==='notes')notes();if(id==='share')share(false);if(id==='home')dash();window.scrollTo({top:0,behavior:'smooth'})};
+document.addEventListener('click',e=>{let x=e.target.closest('[data-page]');if(x){e.preventDefault();go(x.dataset.page)}let y=e.target.closest('[data-go]');if(y){e.preventDefault();go(y.dataset.go)}});
+
+/* 需求定位：单选自动下一题；多选/手填题必须点“下一题” */
+const cities=['济南','青岛','淄博','枣庄','东营','烟台','潍坊','济宁','泰安','威海','日照','临沂','德州','聊城','滨州','菏泽'];
+const bedrooms=['1室','2室','3室','4室','5室及以上'];
+const areaOptions=['50㎡以内','50–70㎡','70–90㎡','90–110㎡','110–130㎡','130–160㎡','160㎡以上'];
+const commutes=['地铁','公交','自驾','骑行/步行','网约车/出租车','混合通勤','通勤不敏感'];
+const qs=[
+{id:'city',title:'意向城市',type:'single',options:cities},
+{id:'purpose',title:'购房目的',type:'single',options:['刚需自住','改善自住','置换','兼顾出租','投资研究']},
+{id:'budget',title:'总价预算',type:'range',unit:'万',hint:'最低和最高总价都手填；单位统一为“万”。'},
+{id:'down',title:'首付方式',type:'down',hint:'二选一：填写首付比例，或直接填写首付金额（万元）。'},
+{id:'people',title:'常住人数',type:'single',options:['1人','2人','3人','4人','5人及以上']},
+{id:'family',title:'儿童/老人',type:'single',options:['无','有儿童','有老人','儿童和老人都有']},
+{id:'bedrooms',title:'卧室需求',type:'multi',options:bedrooms,min:1,hint:'可多选，例如同时选择“2室、3室”。'},
+{id:'area',title:'面积需求',type:'multi',options:areaOptions,min:1,hint:'可多选，例如同时选择“90–110㎡、110–130㎡”。'},
+{id:'commute',title:'通勤方式',type:'multi',options:commutes,min:1,hint:'可多选。只有选择“地铁”后，下一题才会出现地铁距离。'},
+{id:'commuteTime',title:'最长单程通勤',type:'single',options:['20分钟以内','20–40分钟','40–60分钟','60–90分钟','90分钟以上']},
+{id:'metro',title:'地铁距离',type:'single',options:['500米以内','500米–1公里','1–2公里','2公里以上也可'],skip:()=>!arr('commute').includes('地铁')},
+{id:'commercial',title:'商业距离',type:'single',options:['步行5分钟','步行10分钟','步行20分钟','开车可达']},
+{id:'medical',title:'医疗重要度',type:'single',options:['非常重要','重要','一般','不重要']},
+{id:'education',title:'教育重要度',type:'single',options:['非常重要','重要','一般','不考虑']},
+{id:'age',title:'房龄',type:'single',options:['5年以内','5–10年','10–15年','15–20年','20年以上也可']},
+{id:'floor',title:'楼层',type:'single',options:['低楼层','中楼层','高楼层','顶层也可','无所谓']},
+{id:'elevator',title:'电梯',type:'single',options:['必须','最好有','无所谓']},
+{id:'property',title:'物业',type:'single',options:['高品质物业','正常物业即可','不太在意']},
+{id:'parking',title:'停车',type:'single',options:['必须车位','最好有','不需要']},
+{id:'environment',title:'环境',type:'single',options:['安静优先','绿化优先','商业优先','交通优先','综合平衡']},
+{id:'noise',title:'噪音容忍',type:'single',options:['很低','一般','可以接受']},
+{id:'decoration',title:'装修',type:'single',options:['毛坯/简装','精装','都可以']},
+{id:'community',title:'小区规模',type:'single',options:['小体量','中等','大型社区','无所谓']},
+{id:'future',title:'未来换房',type:'single',options:['3–5年可能换','5–10年可能换','基本不换']},
+{id:'liquidity',title:'保值流通关注度',type:'single',options:['非常关注','关注','一般','不关注']},
+{id:'reject',title:'最不能接受',type:'single',options:['噪音','采光差','户型差','物业差','距离远','房龄老','总价超预算','周边配套差']},
+{id:'priority',title:'最重视前三项',type:'multi',options:['预算','通勤','地铁','教育','医疗','商业','环境','户型','房龄','物业','保值流通'],min:3,max:3,hint:'必须选择恰好3项；选够3项后点击“下一题”，不会因选择第1项就跳走。'}
+];
+function arr(k){return Array.isArray(S.a[k])?S.a[k]:[]}
+function qIndex(id){return qs.findIndex(q=>q.id===id)}
+function nextIndex(i){for(let n=i+1;n<qs.length;n++)if(!qs[n].skip||!qs[n].skip())return n;return -1}
+function prevIndex(i){for(let n=i-1;n>=0;n--)if(!qs[n].skip||!qs[n].skip())return n;return -1}
+function displayVal(v){if(Array.isArray(v))return v.join('、');if(v&&typeof v==='object'){if(v.mode==='ratio')return '首付比例 '+v.value+'%';if(v.mode==='amount')return '首付 '+v.value+' 万';if(v.min!==undefined)return v.min+'–'+v.max+' 万';}return v||'未填写'}
+function defaultShare(){let a=S.a;return '【我的购房画像】\n意向城市：'+displayVal(a.city)+'\n总价预算：'+displayVal(a.budget)+'\n首付：'+displayVal(a.down)+'\n购房目的：'+displayVal(a.purpose)+'\n常住人数：'+displayVal(a.people)+'\n儿童/老人：'+displayVal(a.family)+'\n卧室：'+displayVal(a.bedrooms)+'\n面积：'+displayVal(a.area)+'\n通勤方式：'+displayVal(a.commute)+'\n最长单程通勤：'+displayVal(a.commuteTime)+'\n'+(arr('commute').includes('地铁')?'地铁距离：'+displayVal(a.metro)+'\n':'')+'商业距离：'+displayVal(a.commercial)+'\n医疗：'+displayVal(a.medical)+'\n教育：'+displayVal(a.education)+'\n房龄：'+displayVal(a.age)+'\n楼层：'+displayVal(a.floor)+'\n电梯：'+displayVal(a.elevator)+'\n物业：'+displayVal(a.property)+'\n停车：'+displayVal(a.parking)+'\n环境：'+displayVal(a.environment)+'\n装修：'+displayVal(a.decoration)+'\n最不能接受：'+displayVal(a.reject)+'\n最重视：'+displayVal(a.priority)}
+function renderQ(){
+ const q=qs[S.qi]; if(!q){S.qi=0;return renderQ()}
+ const v=S.a[q.id];
+ const visibleQs=qs.filter(x=>!x.skip||!x.skip()),pos=visibleQs.findIndex(x=>x.id===q.id)+1;let sl=$('#qSlider');sl.max=Math.max(0,visibleQs.length-1);sl.value=Math.max(0,pos-1);$('#qJumpValue').textContent=pos+' / '+visibleQs.length;
+ let body='<div class="small">第 '+pos+' / '+visibleQs.length+' 题</div><h2>'+esc(q.title)+'</h2>';
+ if(q.type==='single'){
+   body+='<div class="options">'+q.options.map((o,i)=>'<button type="button" class="option '+(v===o?'selected':'')+'" data-ans="'+i+'">'+esc(o)+'</button>').join('')+'</div>';
+ }else if(q.type==='multi'){
+   const vals=arr(q.id);body+='<div class="options">'+q.options.map((o,i)=>'<button type="button" class="option multi '+(vals.includes(o)?'selected':'')+'" data-ans="'+i+'">'+esc(o)+'</button>').join('')+'</div><div class="q-hint">已选择 '+vals.length+(q.max?' / '+q.max:'')+' 项。'+esc(q.hint||'可多选。')+'</div>';
+ }else if(q.type==='range'){
+   const r=v&&typeof v==='object'?v:{min:'',max:''};body+='<div class="form"><div class="field"><label>最低总价（万）</label><input id="qBudgetMin" type="number" min="0" step="1" value="'+esc(r.min??'')+'" placeholder="例如 80"></div><div class="field"><label>最高总价（万）</label><input id="qBudgetMax" type="number" min="0" step="1" value="'+esc(r.max??'')+'" placeholder="例如 300"></div></div><div class="q-hint">'+esc(q.hint)+'</div>';
+ }else if(q.type==='down'){
+   const d=v&&typeof v==='object'?v:{mode:'ratio',value:''};body+='<div class="form"><div class="field"><label>首付比例（%）</label><input id="qDownRatio" type="number" min="0" max="100" step="0.1" value="'+(d.mode==='ratio'?esc(d.value):'')+'" placeholder="例如 30"></div><div class="field"><label>或首付金额（万）</label><input id="qDownAmount" type="number" min="0" step="1" value="'+(d.mode==='amount'?esc(d.value):'')+'" placeholder="例如 90"></div></div><div class="q-hint">'+esc(q.hint)+'</div>';
+ }
+ $('#questionBox').innerHTML=body;
+ $('#qPrev').disabled=prevIndex(S.qi)<0;
+ $('#qNext').textContent=S.qi===qs.length-1?'查看画像':'下一题';
+}
+function validCurrent(){const q=qs[S.qi],v=S.a[q.id];if(q.type==='single')return !!v;if(q.type==='multi'){const n=arr(q.id).length;return n>=(q.min||1)&&(!q.max||n<=q.max)}if(q.type==='range'){return v&&num(v.min)>=0&&num(v.max)>0&&num(v.max)>=num(v.min)}if(q.type==='down'){return v&&((v.mode==='ratio'&&num(v.value)>0&&num(v.value)<=100)||(v.mode==='amount'&&num(v.value)>0))}return false}
+function updateManual(){const q=qs[S.qi];if(q.type==='range'){const min=$('#qBudgetMin').value.trim(),max=$('#qBudgetMax').value.trim();S.a.budget={min,max}}else if(q.type==='down'){const ratio=$('#qDownRatio').value.trim(),amount=$('#qDownAmount').value.trim();if(ratio)S.a.down={mode:'ratio',value:ratio};else if(amount)S.a.down={mode:'amount',value:amount};else delete S.a.down}save();dash();profile()}
+$('#questionBox').addEventListener('click',e=>{const b=e.target.closest('[data-ans]');if(!b)return;const q=qs[S.qi];const val=q.options[+b.dataset.ans];if(q.type==='multi'){let a=arr(q.id);a=a.includes(val)?a.filter(x=>x!==val):a.concat(val);if(q.max&&a.length>q.max){toast('最多选择 '+q.max+' 项');return}S.a[q.id]=a;save();renderQ();dash();profile();return}S.a[q.id]=val;save();renderQ();dash();profile();setTimeout(()=>{const n=nextIndex(S.qi);if(n>=0){S.qi=n;renderQ()}else{go('areas')}},180)});
+$('#questionBox').addEventListener('input',()=>{updateManual()});
+$('#qPrev').onclick=()=>{updateManual();const p=prevIndex(S.qi);if(p>=0){S.qi=p;renderQ()}};
+$('#qNext').onclick=()=>{updateManual();if(!validCurrent())return toast(qs[S.qi].type==='multi'?'请完成多选后再进入下一题':'请先填写当前题目');const n=nextIndex(S.qi);if(n>=0){S.qi=n;renderQ()}else{profile();go('areas')}};
+$('#qSlider').oninput=()=>{let visibleQs=qs.filter(x=>!x.skip||!x.skip());let idx=Number($('#qSlider').value)||0;if(visibleQs[idx]){S.qi=qIndex(visibleQs[idx].id);updateManual();renderQ();profile()}};
+function profile(){const a=S.a;const rows=[['城市',a.city],['预算',displayVal(a.budget)],['首付',displayVal(a.down)],['目的',a.purpose],['卧室',displayVal(a.bedrooms)],['面积',displayVal(a.area)],['通勤',displayVal(a.commute)],['地铁',arr('commute').includes('地铁')?displayVal(a.metro):'不要求地铁'],['房龄',a.age],['物业',a.property],['停车',a.parking],['最重视',displayVal(a.priority)]];$('#profileBox').innerHTML='<div class="result"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">当前购房画像</h2><div class="small">完整画像支持弹窗查看和一键发送</div></div><button class="btn primary small" id="viewProfile">查看画像</button></div><div class="grid" style="margin-top:12px">'+rows.slice(0,6).map(x=>'<div><b>'+esc(x[0])+'</b><div>'+esc(x[1]||'未填写')+'</div></div>').join('')+'</div></div>';$('#viewProfile').onclick=openProfileModal}
+
+/* 济南/菏泽片区 */
+const AD={
+济南:[
+['历下区｜泉城核心—大明湖—CBD','成熟核心城区，适合重视商业、医疗、公共服务和城市便利度。','成熟城区|商业|医疗|公共服务','泉城路、恒隆、世茂、大明湖周边|历下区医疗资源较集中|大明湖、泉城公园|公交与主城区道路网络成熟|省级机关、金融、商务、服务业就业集中','老旧小区、停车、电梯、管线和物业差异大，必须逐栋看。'],
+['高新区｜舜华路—会展—政务中心—汉峪','适合东部产业通勤、次新社区和现代城市生活。','产业通勤|次新|商务|社区','会展及周边商业|东部医疗资源|幼儿园和中小学需按小区核验|奥体中心及公共空间|软件、科技、金融、商务服务就业较集中','板块跨度大；规划配套不能当作已兑现配套。'],
+['市中区｜经十路—舜耕—阳光新路','成熟居住区，适合在核心城区、医疗教育和生活便利之间平衡。','成熟居住|医疗|教育|商业','经四路、经十路及社区商业|市中区医疗资源|泉城公园、舜耕片区公共空间|公交及经十路等主干道|政务、教育、医疗、商业服务就业','老旧与次新并存，物业、停车、电梯差异明显。'],
+['槐荫区｜西客站—腊山河—经十路','适合关注交通节点、次新社区和西部生活圈。','西客站|交通|次新|医疗','西客站及片区商业|槐荫医疗资源|腊山河及公共空间|高铁、公交、主干路|西部城区及经十路就业通勤','铁路、高架、主干路、施工噪声需要现场观察。'],
+['历城区｜唐冶—世纪大道—经十东路','适合关注社区规模、面积、次新环境和东部通勤。','次新|面积|社区|东部通勤','社区商业逐步完善|东部医疗资源|社区绿地和公共空间|经十东路、世纪大道|东部城区及产业园通勤','板块大，新旧程度差异明显，配套成熟度要实地核验。']],
+青岛:[['市南区｜香港中路—五四广场','成熟核心城区，商业、办公和公共服务密度高。','核心城区|商业|办公|公共服务','香港中路商圈|市南医疗资源|海滨公共空间|地铁与公交|金融、商务、文旅服务就业','老旧小区、停车和电梯差异明显，滨海环境也需实地体验。'],['市北区｜中央商务区—台东—浮山后','成熟生活圈与更新片区并存。','成熟|商业|交通|改善','台东及商圈商业|市北医疗资源|浮山及城市公园|地铁公交|商务、商贸和生活服务就业','同一片区新旧楼差异大，注意噪声、停车和物业。'],['崂山区｜金家岭—株洲路','适合东部办公、改善和次新社区需求。','改善|次新|产业通勤|环境','金家岭及周边商业|崂山医疗资源|崂山公共空间|地铁及主干路|金融、科技、商务就业','预算通常需要与面积、通勤一起权衡，具体楼盘逐项核验。'],['西海岸新区｜长江路—唐岛湾','新区型生活圈，适合关注社区品质、面积和产业通勤。','新区|社区|产业|海湾','长江路及商圈|新区医疗资源|唐岛湾公共空间|地铁、公交、主干路|新区产业和商务就业','板块跨度大，工作地不同会明显改变通勤体验。']],
+淄博:[['张店区｜人民路—柳泉路—商圈','主城区成熟生活圈，商业、医疗和公共服务较集中。','主城区|商业|医疗|成熟','商圈及社区商业|张店医疗资源|城市公园|公交与主干路|政务、商贸、服务业就业','老旧与次新混杂，停车和物业要实地核验。'],['高新区｜齐盛湖—柳泉路北段','适合关注新区环境、社区和产业通勤。','新区|环境|产业|次新','社区商业|高新区医疗资源|齐盛湖等公共空间|主干路|科技、产业和商务就业','具体配套成熟度以小区周边步行/驾车实测为准。'],['经开区｜联通路—西十路周边','预算和面积敏感型购房者可重点建立候选池。','预算|面积|社区|通勤','社区商业|周边医疗|公共空间|道路公交|产业园及城区通勤','关注入住率、物业和交付状态。']],
+枣庄:[['市中区｜文化路—光明路','成熟城区，生活配套集中。','成熟|生活|商业','商圈和社区商业|市中医疗资源|公园广场|公交及主干道|政务、商贸、服务业','老旧小区需重点看停车、电梯和管线。'],['薛城区｜临山路—长白山路','适合关注新区社区、改善和现代生活配套。','新区|次新|改善|通勤','社区商业|薛城医疗资源|城市公共空间|主干道公交|新区政务、商务和服务业','板块新旧差异较大，按工作地实测通勤。']],
+东营:[['东城｜府前大街—东二路','政务、商业和成熟社区集中。','成熟|政务|商业|社区','商圈及社区商业|东城医疗资源|城市公园|主干道公交|政务、金融、服务业','重点关注社区入住率和夜间生活便利度。'],['西城｜济南路—西四路','老城区生活便利，预算选择空间相对多。','成熟|预算|生活','社区商业|西城医疗资源|公园公共空间|公交道路|商贸、服务业','房龄、停车、物业、电梯差异要逐栋看。']],
+烟台:[['芝罘区｜南大街—毓璜顶','成熟核心城区，生活与医疗资源较集中。','核心|医疗|商业|成熟','南大街商圈|毓璜顶周边医疗资源|城市公园及滨海空间|公交主干路|商贸、服务业就业','老旧楼栋较多，停车、噪声、采光重点核验。'],['莱山区｜迎春大街—观海路','适合关注改善、环境和东部通勤。','改善|环境|通勤|次新','商圈及社区商业|莱山医疗资源|滨海公共空间|主干道公交|高校、商务、服务业','海风、冬季体感、工作地通勤建议实地体验。'],['开发区｜长江路—金沙滩','新区型生活圈，适合关注社区品质和产业通勤。','新区|产业|社区|环境','长江路商业|开发区医疗资源|金沙滩公共空间|主干路公交|制造业、商务、产业就业','旅游季和非旅游季生活体验可能不同。']],
+潍坊:[['奎文区｜胜利东街—金融街','主城区成熟生活圈，商业、教育、医疗较集中。','主城区|商业|教育|医疗','商圈及社区商业|奎文医疗资源|城市公园|公交主干路|政务、金融、服务业','老旧次新混合，关注停车和物业。'],['高新区｜东方路—北海路','适合产业通勤、次新和改善需求。','高新区|产业|次新|改善','商业综合体及社区商业|高新区医疗资源|公共空间|主干路公交|科技、产业、商务就业','具体学校、商业和医院要按小区实测。']],
+济宁:[['任城区｜太白路—洸河路','成熟主城区，商业和生活配套较集中。','主城区|商业|生活|医疗','太白路及商圈|任城医疗资源|城市公园|公交主干路|政务、商贸、服务业','老旧楼栋停车和物业差异大。'],['高新区｜洸河路东段—蓼河','适合产业通勤、次新社区和改善。','产业|次新|改善|通勤','社区商业|高新区医疗资源|蓼河公共空间|主干路|科技、产业、商务就业','按工作地测算通勤，不要只看直线距离。']],
+泰安:[['泰山区｜东岳大街—岱宗大街','成熟城区，生活、商业和公共服务集中。','成熟|商业|医疗|生活','主城区商圈|泰山区医疗资源|泰山及城市公园|公交道路|政务、服务业、文旅就业','旅游季交通、噪声和停车需要体验。'],['岱岳区｜泰山大街—高铁片区','适合关注次新、面积和交通节点。','高铁|次新|面积|交通','高铁片区商业|岱岳医疗资源|公共空间|高铁、公交、主干道|商务、服务业和通勤','交通节点周边注意噪声和夜间环境。']],
+威海:[['环翠区｜海滨路—统一路','成熟滨海生活圈，生活和公共服务较集中。','滨海|成熟|环境|生活','商圈及社区商业|环翠医疗资源|海滨公共空间|公交主干路|文旅、服务业','滨海环境舒适度季节差异明显。'],['高区｜文化西路—世昌大道西段','适合高校、产业和改善型通勤。','产业|高校|改善|通勤','社区商业|高区医疗资源|公共空间|公交主干路|高校、科技、服务业','工作地分散时重点测算通勤时间。'],['经区｜青岛路—大庆路','新区社区与产业通勤结合。','新区|产业|社区|交通','商圈及社区商业|经区医疗资源|公共空间|公交主干路|产业、商务和服务业','新旧社区差异大，核验入住率和物业。']],
+日照:[['东港区｜海曲路—北京路','主城区成熟生活圈。','主城区|商业|生活','商圈及社区商业|东港医疗资源|城市公园及海滨|公交主干路|政务、服务业、商贸','海滨环境、旅游季和停车要现场体验。'],['开发区｜天津路—烟台路','适合产业通勤和次新社区。','产业|次新|通勤|社区','社区商业|开发区医疗资源|公共空间|主干路公交|产业、商务就业','注意距离主城区和工作地的实际通勤。']],
+临沂:[['兰山区｜沂蒙路—北城新区','商业、公共服务和新旧社区集中。','主城区|商业|新区|医疗','大型商圈及社区商业|兰山医疗资源|城市公园|公交主干路|商贸、服务业、政务','板块跨度大，房龄和物业差异明显。'],['河东区｜沂河东岸—九曲','适合关注新区、面积和东部通勤。','新区|面积|环境|通勤','社区商业|河东医疗资源|滨河公共空间|主干路公交|产业、商务和生活服务','按工作地选择跨河通勤路径。'],['罗庄区｜双月湖—沂河路','预算、面积和社区品质可综合筛选。','预算|面积|社区|生活','商圈及社区商业|罗庄医疗资源|公园公共空间|公交主干路|产业、商贸、服务业','关注通勤时间和社区入住率。']],
+德州:[['德城区｜东风路—湖滨路','成熟主城区，生活服务集中。','成熟|商业|医疗|生活','商圈及社区商业|德城医疗资源|城市公园|公交主干路|政务、商贸、服务业','老旧小区停车、物业、电梯要逐栋核验。'],['天衢新区｜东风路东段—高铁片区','适合关注次新、面积和产业通勤。','新区|次新|高铁|产业','社区商业|新区医疗资源|公共空间|高铁及主干路|产业、商务和服务业','规划配套要确认实际运营状态。']],
+聊城:[['东昌府区｜柳园路—东昌路','成熟主城区，商业、医疗和生活便利度较高。','主城区|商业|医疗|生活','商圈及社区商业|东昌府医疗资源|城市公园|公交主干路|政务、商贸、服务业','老旧与次新差异明显。'],['东昌府区｜湖南路—高铁片区','适合关注次新社区、面积和交通。','高铁|次新|面积|交通','高铁片区商业|周边医疗资源|公共空间|高铁及主干道|商务、服务业','按工作地实测通勤和夜间环境。']],
+滨州:[['滨城区｜黄河六路—渤海十一路','成熟主城区，商业和生活服务较集中。','主城区|商业|生活','商圈及社区商业|滨城医疗资源|城市公园|公交主干路|政务、商贸、服务业','重点看社区入住率和停车。'],['经济技术开发区｜黄河八路—渤海二十四路','适合关注次新、社区和产业通勤。','新区|次新|产业|社区','社区商业|开发区医疗资源|公共空间|主干路|产业、商务就业','配套成熟度按具体小区核验。']],
+菏泽:[['牡丹区｜主城区—人民路—中华路','成熟主城区，生活、商业、医疗和城市服务集中。','主城区|商业|医疗|生活成熟','主城区商场、餐饮和社区商业|城区医疗资源较集中|公园、广场|主干道和公交|政务、教育、医疗、商业服务就业','老城区房龄、停车、物业和电梯差异大。'],['鲁西新区｜牡丹路—长江路—广州路','新区型生活圈，适合关注新社区、道路和配套成熟度。','新区|新社区|道路|发展','大型商业与社区商业|公共服务持续建设|新建社区教育配套需核验|新区公共绿地|新区机关、商务、产业就业','部分配套仍在成熟，不能只看规划宣传。'],['开发区｜丹阳路—人民路—广州路','适合在成熟城区和新区之间平衡预算、通勤和社区品质。','通勤|社区|商业|综合平衡','主干道沿线和大型社区商业|可结合主城区医疗资源|社区公共空间|城市主干道|开发区及东部就业','楼盘品质差距大，重点看物业、停车、入住率和交付。'],['牡丹区｜西部城区—高铁/车站周边','适合关注交通节点、预算和面积。','交通节点|预算|面积|社区','车站周边商业需具体核验|按实际驾车距离比较医院|社区绿地|铁路/公交/主干路|西部城区通勤','交通节点附近重点观察噪声、车流和夜间环境。']]
+};
+function areas(){let city=S.a.city||'济南',d=AD[city];if(!d){$('#areaBox').innerHTML='<div class="card"><h2>该城市暂无内置片区模板</h2><p>可先用地图工具按工作地建立候选生活圈。</p></div>';return}$('#areaBox').innerHTML='<div class="card"><h2>'+esc(city)+' · 候选生活圈</h2><p class="muted">点击“查看详情”查看交通、商业、医疗、教育、公园、就业和风险提示。</p></div><div class="grid2" style="margin-top:14px">'+d.map((x,i)=>'<div class="card"><h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p><div>'+x[2].split('|').map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div><p class="small">主要配套：'+esc(x[3].split('|').slice(0,2).join('；'))+'</p><button class="btn primary small" data-area="'+i+'">查看详情</button></div>').join('')+'</div>';$$('[data-area]').forEach(b=>b.onclick=()=>modal(city,+b.dataset.area))}
+function modal(city,i){let x=AD[city][i],p=x[3].split('|');let m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99;display:grid;place-items:center;padding:16px';m.innerHTML='<div style="background:#fff;border-radius:20px;max-width:720px;width:100%;max-height:90vh;overflow:auto;padding:22px"><div style="display:flex;justify-content:space-between"><h2>'+esc(x[0])+'</h2><button class="btn" id="cm">关闭</button></div><p>'+esc(x[1])+'</p>'+['商业配套','医疗配套','教育配套','公园/休闲','交通配套','就业/产业'].map((k,j)=>'<div class="result" style="margin:8px 0"><b>'+k+'</b><div>'+esc(p[j]||'请按具体小区核验')+'</div></div>').join('')+'<div class="notice">购房重点检查：'+esc(x[4])+'</div><p class="small">片区说明用于筛选，不是房价或升值预测；规划项目必须确认实际实施状态。</p></div>';document.body.appendChild(m);$('#cm',m).onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()}}
+
+/* OCR */
+const FD=[['price','总价'],['unitPrice','单价'],['area','面积'],['rooms','户型'],['floor','楼层'],['direction','朝向'],['year','建筑年代/房龄'],['decoration','装修'],['metro','地铁/距离'],['property','物业'],['parking','车位'],['listing','挂牌时间'],['school','学区/学校'],['elevator','电梯'],['heating','供暖'],['ownership','产权']];
+function blank(){return Object.fromEntries(FD.map(x=>[x[0],'']))}
+function ffields(s){let h=S.h[s];$('#fields'+s).innerHTML=FD.map(x=>'<div class="field"><label>'+x[1]+'</label><input data-h="'+s+'" data-f="'+x[0]+'" value="'+esc(h[x[0]])+'"></div>').join('')}
+function parse(t){t=String(t||'').replace(/[：]/g,':').replace(/[，]/g,',').replace(/\s+/g,' ');let o=blank(),cap=(r)=>{let m=t.match(r);return m?m[1].trim():''};o.price=cap(/(?:总价|售价|挂牌价|报价|房价)\s*:?\s*([\d,.]+)\s*(?:万|万元)/i);o.unitPrice=cap(/(?:单价|均价)\s*:?\s*([\d,.]+)\s*(?:元\/?[㎡m²2]|元\/平)/i);o.area=cap(/(?:建筑面积|建面|面积|房本面积)\s*:?\s*([\d.]+)\s*(?:㎡|m²|平米|平方米)/i);let r=t.match(/([1-9]\d?)\s*室\s*([0-9]\d?)\s*厅(?:\s*([0-9]\d?)\s*卫)?/);o.rooms=r?r[1]+'室'+r[2]+'厅'+(r[3]?r[3]+'卫':''):'';o.floor=cap(/((?:低|中|高)楼层|第?\s*[0-9]+\s*层(?:\s*\/\s*[0-9]+\s*层|\s*共\s*[0-9]+\s*层)?)/);o.direction=cap(/(南北通透|南北|东西|东南|西南|东北|西北|南向|北向|东向|西向)/);o.year=cap(/(?:建筑年代|建成年代|房龄)\s*:?\s*([0-9]{4}\s*年|[0-9]+\s*年)/);o.decoration=cap(/(精装修|精装|简装|毛坯|豪华装修)/);o.metro=cap(/(?:距地铁|地铁|地铁站)\s*:?\s*([^,，。；;]{1,35})/);o.property=cap(/(?:物业费|物业)\s*:?\s*([^,，。；;]{1,30})/);o.parking=cap(/(?:车位|停车位)\s*:?\s*([^,，。；;]{1,25})/);o.listing=cap(/(?:挂牌时间|发布时间|上架时间)\s*:?\s*([^,，。；;]{1,25})/);o.school=cap(/(?:学区|学校)\s*:?\s*([^,，。；;]{1,30})/);o.elevator=cap(/(有电梯|无电梯|电梯入户)/);o.heating=cap(/(?:供暖|采暖)\s*:?\s*([^,，。；;]{1,20})/);o.ownership=cap(/(?:产权|产权年限)\s*:?\s*([^,，。；;]{1,20})/);if(!o.unitPrice&&num(o.price)&&num(o.area))o.unitPrice=(num(o.price)*10000/num(o.area)).toFixed(0);return o}
+function sync(){ $$('[data-h][data-f]').forEach(i=>S.h[i.dataset.h][i.dataset.f]=i.value) }
+function textFields(s){S.h[s]=Object.assign({},S.h[s],parse($('#raw'+s).value));ffields(s)}
+let TPromise=null;function Tload(){if(window.Tesseract)return Promise.resolve(window.Tesseract);if(TPromise)return TPromise;TPromise=new Promise((res,rej)=>{let x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';x.onload=()=>res(window.Tesseract);x.onerror=rej;document.head.appendChild(x)});return TPromise}
+function prep(file,strong){return new Promise((res,rej)=>{let u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let sc=Math.min(2.5,2200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);if(strong){let d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){let g=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2],v=g>180?255:g<95?0:g;d.data[i]=d.data[i+1]=d.data[i+2]=v}x.putImageData(d,0,0)}URL.revokeObjectURL(u);res(c.toDataURL('image/png'))};im.onerror=rej;im.src=u})}
+async function one(s,T){let f=S.files[s]||$('#img'+s).files[0];if(!f)return null;$('#status'+s).textContent='正在增强识别 '+s+'……';let a=await T.recognize(await prep(f,false),'chi_sim+eng'),b=await T.recognize(await prep(f,true),'chi_sim+eng');let z=(b.data.confidence||0)>(a.data.confidence||0)?b:a;return {s,text:z.data.text||'',conf:Math.round(z.data.confidence||0)}}
+$('#runOCRAll').onclick=async()=>{let A=S.files.A||$('#imgA').files[0],B=S.files.B||$('#imgB').files[0];if(!A&&!B)return toast('请上传或粘贴至少一张图片');let b=$('#runOCRAll');b.disabled=true;b.textContent='一键 OCR 中……';try{let T=await Tload(),r=await Promise.all([A?one('A',T):Promise.resolve(null),B?one('B',T):Promise.resolve(null)]);r.filter(Boolean).forEach(z=>{$('#raw'+z.s).value=z.text;textFields(z.s);$('#status'+z.s).textContent='识别完成，置信度 '+z.conf+'%，请人工核对字段'});toast('A+B 一键识别完成')}catch(e){console.error(e);toast('OCR加载失败；可直接粘贴文字后提取字段')}finally{b.disabled=false;b.textContent='一键识别 A+B'}};
+['A','B'].forEach(s=>{let i=$('#img'+s),z=i.closest('.upload');i.onchange=()=>{S.files[s]=i.files[0]};z.addEventListener('drop',e=>{e.preventDefault();let f=e.dataTransfer.files[0];if(f){S.files[s]=f;let dt=new DataTransfer();dt.items.add(f);i.files=dt.files;$('#preview'+s).src=URL.createObjectURL(f);$('#preview'+s).classList.remove('hidden')}});['dragover','dragenter'].forEach(v=>z.addEventListener(v,e=>{e.preventDefault()}));z.addEventListener('paste',e=>{let q=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(q){let f=q.getAsFile();S.files[s]=f;$('#preview'+s).src=URL.createObjectURL(f);$('#preview'+s).classList.remove('hidden');toast('已粘贴图片到 '+s)}});$('#raw'+s).oninput=()=>textFields(s)});
+$('#parseBoth').onclick=()=>{textFields('A');textFields('B');toast('A+B 字段重新提取完成')};
+
+/* 房源对比 */
+function score(h){let s=50,p=num(h.price),b=S.a.budget||{},min=num(b.min),up=num(b.max);if(b.max==='')up=Infinity;if(p){if(min&&p<min)s-=20;else if(up!==Infinity&&p>up)s-=25;else s+=15;}if(h.area)s+=6;if(h.rooms)s+=6;if(h.metro)s+=5;if(h.direction)s+=4;if(h.decoration)s+=3;if(h.property)s+=3;if(h.parking)s+=2;if(h.ownership)s+=2;return Math.max(0,Math.min(100,Math.round(s)))}
+function radar(){let c=$('#radar');if(!c)return;let x=c.getContext('2d'),cx=270,cy=230,r=145,n=6;x.clearRect(0,0,540,440);for(let k=20;k<=100;k+=20){x.beginPath();for(let i=0;i<n;i++){let a=-Math.PI/2+i*2*Math.PI/n,p=[cx+Math.cos(a)*r*k/100,cy+Math.sin(a)*r*k/100];i?x.lineTo(...p):x.moveTo(...p)}x.closePath();x.strokeStyle='#dbe3ee';x.stroke()}function v(h){return [h.price?80:20,h.area?80:20,h.metro?85:25,h.direction?75:30,Object.values(h).filter(Boolean).length/FD.length*100,score(h)]}function p(v,col){x.beginPath();v.forEach((z,i)=>{let a=-Math.PI/2+i*2*Math.PI/n,q=[cx+Math.cos(a)*r*z/100,cy+Math.sin(a)*r*z/100];i?x.lineTo(...q):x.moveTo(...q)});x.closePath();x.fillStyle=col;x.fill();x.stroke()}p(v(S.h.A),'rgba(37,99,235,.14)');p(v(S.h.B),'rgba(22,163,74,.14)');x.fillStyle='#2563eb';x.fillText('A',20,25);x.fillStyle='#16a34a';x.fillText('B',45,25)}
+$('#compareBtn').onclick=()=>{sync();let a=S.h.A,b=S.h.B;$('#compareBox').innerHTML='<div class="card"><h2>房源横向对比</h2><div class="compare-table"><table><thead><tr><th>字段</th><th>A</th><th>B</th></tr></thead><tbody>'+FD.map(d=>'<tr><th>'+d[1]+'</th><td>'+esc(a[d[0]]||'—')+'</td><td>'+esc(b[d[0]]||'—')+'</td></tr>').join('')+'</tbody></table></div><div class="grid2" style="margin-top:14px"><div class="result"><div class="small">A 匹配度</div><div class="score">'+score(a)+'</div></div><div class="result"><div class="small">B 匹配度</div><div class="score">'+score(b)+'</div></div></div><div class="radar-wrap"><canvas id="radar" width="540" height="440"></canvas></div></div>';radar()};
+
+/* 贷款/压力测试：动态重建 */
+function pmt(P,r,y){let n=y*12,m=r/100/12;return P<=0?0:m?P*m*Math.pow(1+m,n)/(Math.pow(1+m,n)-1):P/n}
+function finance(){
+ $('#finance').innerHTML=`<div class="hero"><h1>首付 · 贷款 · 契税 · 家庭全成本压力测试</h1><p>组合贷款支持公积金+商贷；压力测试需要你手动填写购房后的长期隐形支出，再计算现金流承受力。</p></div>
+ <div class="grid2">
+  <div class="card"><h2>组合贷款</h2><div class="form">
+   <div class="field"><label>房屋总价（万元）</label><input id="lp" type="number" value="300"></div>
+   <div class="field"><label>首付（万元）</label><input id="ld" type="number" value="90"></div>
+   <div class="field"><label>公积金贷款（万元）</label><input id="lg" type="number" value="80"></div>
+   <div class="field"><label>商贷（万元）</label><input id="lc" type="number" value="130"></div>
+   <div class="field"><label>公积金利率（%）</label><input id="lgr" type="number" step=".01" value="2.60"></div>
+   <div class="field"><label>商贷利率（%）</label><input id="lcr" type="number" step=".01" value="3.10"></div>
+   <div class="field"><label>期限（年）</label><input id="ly" type="number" value="30"></div>
+   <div class="field"><label>还款方式</label><select id="lm"><option value="eq">等额本息</option><option value="ep">等额本金</option></select></div>
+  </div><div class="notice" style="margin-top:10px">公积金利率可按实际套数和期限手动修改；商贷按办理时银行报价填写。</div><button class="btn primary" id="lcbtn" style="margin-top:10px">计算组合贷款</button><div id="lout" class="result" style="margin-top:10px"></div></div>
+  <div class="card"><h2>契税估算</h2><div class="form"><div class="field"><label>计税价格（万元）</label><input id="tp" type="number" value="300"></div><div class="field"><label>面积（㎡）</label><input id="ta" type="number" value="90"></div><div class="field"><label>住房套数</label><select id="th"><option value="u">家庭唯一</option><option value="s">家庭第二套</option></select></div><div class="field"><label>手动税率（%，留空自动估算）</label><input id="tr" type="number" step=".01"></div></div><button class="btn primary" id="tcbtn" style="margin-top:10px">估算契税</button><div id="tout" class="result" style="margin-top:10px"></div><p class="small">这是估算器，家庭住房认定、当地执行口径和交易具体情况以办理时税务结果为准。</p></div>
+ </div>
+ <div class="section"><h2>压力测试</h2></div>
+ <div class="card"><div class="notice">请手动填写购房后的真实家庭现金流。系统会计入：房贷、物业、水电燃气、公交/打车、充电车、油车、租车位/购车位、日常开销、婴幼儿、托育教育、老人、保险、其他支出、年度维修家电，以及工作稳定性和失业风险。</div>
+  <div class="section"><h3>收入与工作稳定性</h3></div><div class="form">${[['mi','男方税后月收入','元/月'],['fi','女方税后月收入','元/月'],['my','男方工龄','年'],['fy','女方工龄','年'],['mr','男方预计还能稳定工作','年'],['fr','女方预计还能稳定工作','年'],['misk','男方失业风险','%'],['fisk','女方失业风险','%']].map(x=>'<div class="field"><label>'+x[1]+'（'+x[2]+'）</label><input id="'+x[0]+'" type="number" min="0" value="'+({mi:10000,fi:8000,my:8,fy:6,mr:15,fr:15,misk:10,fisk:10}[x[0]])+'"></div>').join('')}</div>
+  <div class="section"><h3>购房后隐形支出</h3></div><div class="form">${[['property','物业费','元/月',300],['utilities','水电燃气','元/月',500],['transit','公交/打车','元/月',500],['ev','充电车','元/月',800],['fuel','油车','元/月',1000],['rentp','租车位','元/月',300],['buyp','购车位折算','元/月',0],['daily','日常开销','元/月',4500],['babyage','婴幼儿年龄','月龄',0],['baby','婴幼儿支出','元/月',2500],['edu','托育/教育','元/月',0],['elder','老人/赡养','元/月',0],['ins','保险','元/月',800],['other','其他支出','元/月',500],['annual','年度维修/家电等','元/年',6000],['emg','现有应急金','元',100000]].map(x=>'<div class="field"><label>'+x[1]+'（'+x[2]+'）</label><input id="'+x[0]+'" type="number" min="0" value="'+x[3]+'"></div>').join('')}</div>
+  <div class="form"><div class="field"><label>车辆模式</label><select id="car"><option value="none">不养车</option><option value="ev">充电车</option><option value="fuel">油车</option><option value="both">两辆车</option></select></div><div class="field"><label>停车模式</label><select id="park"><option value="rent">租车位</option><option value="buy">购车位</option><option value="none">不需要</option></select></div></div>
+  <button class="btn primary" id="stress" style="margin-top:12px">压力测试</button><div id="sout" style="margin-top:12px"></div>
+ </div>`;
+ $('#lcbtn').onclick=loan;$('#tcbtn').onclick=tax;$('#stress').onclick=stress;
+}
+function pmt(principal,rate,years){let r=rate/100/12,n=years*12;if(!principal||!n)return 0;return r?principal*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):principal/n}
+function loan(){let p=num($('#lp').value),d=num($('#ld').value),g=num($('#lg').value),c=num($('#lc').value),gr=num($('#lgr').value),cr=num($('#lcr').value),y=num($('#ly').value)||30,mode=$('#lm').value,need=Math.max(0,p-d),gm=Math.min(g,need),cm=Math.min(c,Math.max(0,need-gm));let payG=mode==='eq'?pmt(gm*10000,gr,y):gm*10000/(y*12)+(gm*10000*gr/100/12),payC=mode==='eq'?pmt(cm*10000,cr,y):cm*10000/(y*12)+(cm*10000*cr/100/12),pay=payG+payC;$('#lout').innerHTML='贷款需求 <b>'+need.toFixed(1)+' 万</b><br>公积金 <b>'+gm.toFixed(1)+' 万</b> + 商贷 <b>'+cm.toFixed(1)+' 万</b><br>'+ (mode==='eq'?'组合月供约 ':'组合首月还款约 ')+'<b>'+money(pay)+' 元</b><br><span class="small">'+(g+c<need?'贷款额度不足，还差 '+(need-g-c).toFixed(1)+' 万。':g+c>need?'贷款合计超过需求 '+(g+c-need).toFixed(1)+' 万，请检查输入。':'贷款结构与首付匹配。')+'</span>'}
+function tax(){let p=num($('#tp').value),a=num($('#ta').value),r=$('#tr').value?num($('#tr').value):(a<=140?1:1.5);$('#tout').innerHTML='估算契税约 <b>'+(p*r/100).toFixed(2)+' 万</b>（'+r+'%）<br><span class="small">实际税率可手动覆盖。</span>'}
+function stress(){
+ let mi=num($('#mi').value),fi=num($('#fi').value),mr=Math.min(1,Math.max(0,num($('#misk').value)/100)),fr=Math.min(1,Math.max(0,num($('#fisk').value)/100));
+ let gross=mi+fi,riskIncome=mi*(1-mr)+fi*(1-fr);
+ let lp=num($('#lp').value),ld=num($('#ld').value),g=num($('#lg').value),c=num($('#lc').value),y=num($('#ly').value)||30,gr=num($('#lgr').value)||2.6,cr=num($('#lcr').value)||3.1,need=Math.max(0,lp-ld),gu=Math.min(g,need),cu=Math.min(c,Math.max(0,need-gu)),mort=pmt(gu*10000,gr,y)+pmt(cu*10000,cr,y);
+ let fixed=['property','utilities','transit','daily','edu','elder','ins','other'].reduce((a,k)=>a+num($('#'+k).value),0);
+ let carMode=$('#car').value,car=carMode==='ev'?num($('#ev').value):carMode==='fuel'?num($('#fuel').value):carMode==='both'?num($('#ev').value)+num($('#fuel').value):0;
+ let parkMode=$('#park').value,park=parkMode==='rent'?num($('#rentp').value):parkMode==='buy'?num($('#buyp').value):0;
+ let baby=num($('#babyage').value)>0?num($('#baby').value):0,annual=num($('#annual').value)/12;
+ let total=mort+fixed+car+park+baby+annual,remain=gross-total,rRemain=riskIncome-total,burden=gross?total/gross:1;
+ let emergency=num($('#emg').value),months=riskIncome>0?emergency/Math.max(total,1):0;
+ let level=5;if(rRemain>=0&&burden<=.45&&months>=3)level=1;else if(rRemain>=0&&burden<=.60&&months>=2)level=2;else if(rRemain>=0&&burden<=.75)level=3;else if(rRemain>=0&&burden<=.95)level=4;
+ const titles={1:'轻轻松松，毫无压力',2:'正常生活，不受影响',3:'小有压力，勉强支撑',4:'谨慎选择，量力而行',5:'入不敷出，不可选择'};
+ const note=level===1?'现金流结余充足，应急金达到基础缓冲水平。':level===2?'正常现金流可以覆盖购房后支出，但仍应保留应急金。':level===3?'购房后可支配空间明显收窄，需要控制非必要支出。':level===4?'购房后现金流安全边际较小，建议重新核对首付、贷款和长期支出。':'风险调整收入不足以覆盖购房后长期支出，应重新调整预算或贷款结构。';
+ $('#sout').innerHTML='<div class="card"><div class="stress-title level'+level+'">'+titles[level]+'</div><p><b>判断依据：</b>'+note+'</p><div class="grid4"><div class="result">家庭收入<br><b>'+money(gross)+' 元/月</b></div><div class="result">风险调整收入<br><b>'+money(riskIncome)+' 元/月</b></div><div class="result">房贷月供<br><b>'+money(mort)+' 元/月</b></div><div class="result">购房后总支出<br><b>'+money(total)+' 元/月</b></div></div><div class="grid4" style="margin-top:10px"><div class="result">正常结余<br><b>'+money(remain)+' 元/月</b></div><div class="result">风险调整结余<br><b>'+money(rRemain)+' 元/月</b></div><div class="result">支出/收入<br><b>'+((burden)*100).toFixed(1)+'%</b></div><div class="result">应急金可覆盖<br><b>'+months.toFixed(1)+' 个月</b></div></div><p class="small">已计入：物业、水电燃气、公交/打车、'+(carMode==='ev'?'充电车':carMode==='fuel'?'油车':carMode==='both'?'充电车+油车':'无车辆')+'、'+(parkMode==='rent'?'租车位':parkMode==='buy'?'购车位折算':'无车位')+'、日常开销、婴幼儿、托育/教育、老人、保险、其他、年度维修家电折算。男方工龄 '+num($('#my').value)+' 年、女方工龄 '+num($('#fy').value)+' 年；预计稳定工作年限分别 '+num($('#mr').value)+' / '+num($('#fr').value)+' 年；失业风险分别 '+(mr*100).toFixed(0)+'% / '+(fr*100).toFixed(0)+'%。</p></div>';
+}
+
+/* 工具箱 */
+function tools(){$('#tools').innerHTML='<div class="hero"><h1>购房工具箱</h1><p>找房、地图、政策、税费、政务、交通和生活信息集中入口。</p></div><div class="tools">'+[['🏠','贝壳找房','房源/小区','https://www.ke.com/'],['🗺️','高德地图','通勤/周边','https://map.amap.com/'],['📍','百度地图','路线/周边复核','https://map.baidu.com/'],['📕','小红书','居住体验','https://www.xiaohongshu.com/'],['🏛️','中国政府网','国家政策','https://www.gov.cn/'],['🏦','中国人民银行','金融信息','https://www.pbc.gov.cn/'],['🧾','国家税务总局','税费政策','https://www.chinatax.gov.cn/'],['🏢','国家政务服务平台','政务入口','https://gjzwfw.www.gov.cn/'],['🚄','12306','铁路通勤','https://www.12306.cn/'],['🌦️','中国天气','天气/生活','https://www.weather.com.cn/'],['🔎','百度','资料检索','https://www.baidu.com/'],['🏠','济南公积金','济南公积金入口','https://gjj.jinan.gov.cn/']].map(x=>'<a class="tool" href="'+x[3]+'" target="_blank" rel="noopener"><div class="card"><div class="icon">'+x[0]+'</div><h3>'+x[1]+'</h3><p class="muted">'+x[2]+'</p></div></a>').join('')+'</div>'}
+
+/* 笔记/分享/首页 */
+function notes(){$('#noteBox').innerHTML=S.notes.length?S.notes.map((n,i)=>'<div class="card note"><div style="min-width:0"><h3>'+esc(n.t)+'</h3><div class="small">'+esc(n.m)+' · '+n.d+'</div><p class="muted">'+esc(n.b).replace(/\n/g,'<br>')+'</p></div><div class="note-actions"><button class="btn small primary" data-send-note="'+i+'">发送到房源比较</button><button class="btn small" data-del="'+i+'">删除</button></div></div>').join(''):'<div class="card" style="text-align:center">暂无笔记</div>'}
+$('#saveNote').onclick=()=>{let t=$('#noteTitle').value.trim(),m=$('#noteMeta').value.trim(),b=$('#noteBody').value.trim();if(!t||!b)return toast('请填写标题和记录');S.notes.unshift({t,m,b,d:new Date().toLocaleString()});save();$('#noteTitle').value=$('#noteMeta').value=$('#noteBody').value='';notes();dash();toast('笔记已保存')};$('#noteBox').addEventListener('click',e=>{let send=e.target.closest('[data-send-note]');if(send){sendNoteToCompare(+send.dataset.sendNote);return}let b=e.target.closest('[data-del]');if(b){S.notes.splice(+b.dataset.del,1);save();notes();dash()}});$('#clearNotes').onclick=()=>{if(confirm('确定清空全部笔记？')){S.notes=[];save();notes();dash()}};
+function profileText(){return defaultShare()}
+function openProfileModal(){let old=$('#profileModal');if(old)old.remove();let m=document.createElement('div');m.id='profileModal';m.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:120;display:grid;place-items:center;padding:16px';let a=S.a;let rows=[['城市',a.city],['预算',displayVal(a.budget)],['首付',displayVal(a.down)],['目的',a.purpose],['常住人数',a.people],['儿童/老人',a.family],['卧室',displayVal(a.bedrooms)],['面积',displayVal(a.area)],['通勤',displayVal(a.commute)],['最长通勤',a.commuteTime],['地铁',arr('commute').includes('地铁')?displayVal(a.metro):'不要求地铁'],['商业',a.commercial],['医疗',a.medical],['教育',a.education],['房龄',a.age],['楼层',a.floor],['电梯',a.elevator],['物业',a.property],['停车',a.parking],['环境',a.environment],['噪音',a.noise],['装修',a.decoration],['小区规模',a.community],['未来换房',a.future],['流通关注',a.liquidity],['不能接受',a.reject],['最重视',displayVal(a.priority)]];m.innerHTML='<div class="card" style="max-width:820px;width:100%;max-height:88vh;overflow:auto;padding:22px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="small">购房需求定位</div><h2 style="margin:2px 0">我的购房画像</h2></div><button class="btn" id="closeProfile">关闭</button></div><div class="grid" style="margin-top:14px">'+rows.map(x=>'<div class="result"><b>'+esc(x[0])+'</b><div>'+esc(x[1]||'未填写')+'</div></div>').join('')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn primary" id="sendProfile">一键发送画像</button><button class="btn" id="toShareFromProfile">编辑分享卡片</button></div></div>';document.body.appendChild(m);$('#closeProfile',m).onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};$('#sendProfile',m).onclick=sendProfile;$('#toShareFromProfile',m).onclick=()=>{m.remove();$('#shareText').value=profileText();renderShareText($('#shareText').value);go('share')}}
+async function sendProfile(){let text=profileText();$('#shareText').value=text;renderShareText(text);if(navigator.share){try{await navigator.share({title:'我的购房画像',text})}catch(e){if(e.name!=='AbortError')toast('系统分享不可用，可使用复制')}}else{try{await navigator.clipboard.writeText(text);toast('画像已复制，可直接发送')}catch(e){$('#shareText').select();document.execCommand('copy');toast('画像已复制，可直接发送')}}}
+function sendNoteToCompare(i){let n=S.notes[i];if(!n)return;let target=Object.values(S.h.A).some(Boolean)?'B':'A';let text='【'+n.t+'】\n'+n.m+'\n'+n.b;S.h[target]=Object.assign(blank(),parse(text),{listing:n.t});$('#raw'+target).value=text;ffields(target);go('compare');toast('已将笔记发送到房源 '+target+'，可继续核对字段并对比')}
+function renderShareText(text){const lines=String(text||'').split(/\n/).map(x=>x.trim()).filter(Boolean);const title=lines[0]||'我的购房画像';const items=lines.slice(1).map(x=>{let k=x.indexOf('：');return k>0?[x.slice(0,k),x.slice(k+1)]:['',x]}).filter(x=>x[1]);let html='<div class="sharecard compact"><div class="share-head"><div class="small" style="color:#bfdbfe">购房需求画像</div><h2>'+esc(title)+'</h2><p>需求定位 · 预算 · 家庭 · 通勤 · 居住偏好</p></div><div class="share-body"><div class="share-grid">'+items.map(x=>'<div class="share-item">'+(x[0]?'<b>'+esc(x[0])+'</b>':'')+'<span>'+esc(x[1])+'</span></div>').join('')+'</div></div></div>';$('#shareBox').innerHTML=html} 
+
+function share(force=false){const ta=$('#shareText');if(force||!ta.value.trim())ta.value=defaultShare();renderShareText(ta.value)}
+$('#makeShare').onclick=()=>{renderShareText($('#shareText').value);toast('右侧分享画像已更新')};$('#copyShare').onclick=async()=>{try{await navigator.clipboard.writeText($('#shareText').value);toast('已复制')}catch(e){$('#shareText').select();document.execCommand('copy');toast('已复制')}};$('#nativeShare').onclick=()=>navigator.share?navigator.share({title:'我的购房画像',text:$('#shareText').value}):$('#copyShare').click();
+function dash(){let done=qs.filter(q=>q.skip&&q.skip()?true:validAnswer(q)).length;let p=Math.round(done/qs.filter(q=>!q.skip||!q.skip()).length*100);$('#kpiComplete').textContent=p+'%';$('#kpiBar').style.width=p+'%';$('#kpiCity').textContent=S.a.city||'未设置';$('#kpiBudget').textContent=displayVal(S.a.budget);$('#kpiNotes').textContent=S.notes.length}function validAnswer(q){const v=S.a[q.id];if(q.type==='single')return !!v;if(q.type==='multi')return arr(q.id).length>=(q.min||1)&&(!q.max||arr(q.id).length<=q.max);if(q.type==='range')return v&&num(v.min)>=0&&num(v.max)>0&&num(v.max)>=num(v.min);if(q.type==='down')return v&&num(v.value)>0;return false}
+$('#resetAnswers').onclick=()=>{if(confirm('清空需求画像并重新开始？')){S.a={};S.qi=0;save();renderQ();profile();dash();go('quiz')}};
+$('#clearOCR').onclick=()=>{S.h={A:{},B:{}};S.files={A:null,B:null};['A','B'].forEach(s=>{$('#img'+s).value='';$('#raw'+s).value='';$('#preview'+s).classList.add('hidden');$('#status'+s).textContent='';ffields(s)});$('#compareBox').innerHTML='';toast('已清空房源数据')};
+
+/* 初始化 */
+var guide=[
+['01 购房前：先定边界',['把预算拆成首付、贷款、契税/交易费用、装修家电、搬家和应急资金。','把需求分为“必须、优先、可接受、不能接受”，避免看房后被装修和营销改变标准。','不要只按房价倒推首付，要反向检查家庭现金流和收入稳定性。']],
+['02 城市：先确定生活半径',['工作地点、父母、孩子、医院、商业等都可能改变城市选择。','通勤不要只看直线距离，尽量用工作日早晚高峰测试实际耗时。','政策、购房资格、贷款政策和税费应在决定前重新核验。']],
+['03 片区：至少比较八个维度',['交通：地铁、公交、快速路、实际拥堵。','生活：超市、菜场、商业、餐饮、快递。','教育：学校信息要核实招生政策和对应年份，不要只看中介宣传。','医疗：医院距离和实际就医便利性。','环境：噪音、空气、绿化、河道、工业/施工影响。','社区：物业、电梯、楼栋间距、停车、公共区域维护。','房龄：结构、设备、电梯、外立面、管线等。','城市规划：区分已经实施与仅处于规划阶段的信息。']],
+['04 看房：同一套房建议至少看两次',['白天看采光，晚上看噪音和停车。','进门先看楼栋位置、楼道、电梯，再看室内。','检查窗户密封、卫生间反味、渗水痕迹、墙面鼓包、厨房排烟。','观察邻近道路、学校、商业体、施工地的噪声来源。','户型重点看动静分区、采光面、通风、过道面积和家具摆放。']],
+['05 房源核验：OCR只能做第一层',['截图上的价格、面积、楼层可能存在 OCR 错字或平台信息更新滞后。','产权、共有、抵押、查封、交易限制等关键事项不能靠 OCR 判断。','房屋实际状态应与卖方陈述、合同、登记资料及现场情况分别核对。','把“平台信息”“卖方口述”“现场看到”“文件核验”四类证据分开记录。']],
+['06 谈价：价格和交易条件一起谈',['比较同小区同户型近期成交、当前在售和房屋具体状态。','价格之外，还要明确付款节点、交房时间、家具家电、租约、户口、物业费等。','重要承诺写进合同或补充协议，不要只依赖聊天或口头承诺。']],
+['07 签约：逐条看违约责任',['重点看定金、首付款、贷款失败、过户、交房、解除合同和违约金条款。','不要因为已经交了定金就跳过产权和交易条件核验。','合同附件、补充协议和付款凭证全部保存。']],
+['08 贷款：做压力测试',['用实际银行报价输入利率，不要把宣传利率视为最终结果。','分别测算利率上升、收入下降或家庭支出增加时的月供压力。','不要把全部流动资金用完，保留合理的应急储备。']],
+['09 过户与收房',['按当地不动产登记、税务和交易机构要求准备材料。','收房记录水、电、燃气、物业、停车、钥匙、门禁及设备设施。','发现质量或交付问题及时留存照片、视频和书面沟通记录。']],
+['10 交易前一票否决清单',['权属是否核实','抵押/查封/共有等情况是否核实','核心价格和付款条件是否写入合同','贷款条件是否明确','税费承担是否明确','交房时间和违约责任是否明确','房屋实际状态是否与描述一致','当地最新资格/政策是否重新核验']]
+];
+function renderGuide(){$('#guideBox').innerHTML=guide.map(function(g,i){return '<details '+(i<2?'open':'')+'><summary>'+esc(g[0])+'</summary>'+g[1].map(function(x){return '<div class="check"><b>✓</b><span>'+esc(x)+'</span></div>'}).join('')+'</details>'}).join('')}
+renderGuide();renderQ();profile();ffields('A');ffields('B');finance();tools();notes();share(true);dash();
+})();
+</script>
+</body>
+</html>

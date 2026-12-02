@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excel 本地解析器</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#718096;--line:#e7ebf2;--primary:#3867ff;--primary2:#6b8cff;--danger:#e05252;--shadow:0 12px 36px rgba(31,45,71,.08);--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Microsoft YaHei","PingFang SC",Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+.app{min-height:100vh}.top{position:sticky;top:0;z-index:20;background:rgba(245,247,251,.9);backdrop-filter:blur(14px);border-bottom:1px solid rgba(231,235,242,.8)}
+.nav{max-width:1280px;margin:auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-weight:800;font-size:19px;display:flex;align-items:center;gap:10px}.brand .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#3867ff,#7c94ff);color:#fff;display:grid;place-items:center;font-weight:900}
+.main{max-width:1280px;margin:0 auto;padding:30px 24px 70px}.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:24px}.hero h1{font-size:32px;margin:0 0 8px;letter-spacing:-.8px}.hero p{margin:0;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--radius)}
+.drop{padding:32px;text-align:center;border:2px dashed #ccd5e6;border-radius:18px;background:linear-gradient(180deg,#fff,#fafbff);transition:.2s}.drop.drag{border-color:var(--primary);background:#f3f6ff}.drop .bigicon{font-size:40px;margin-bottom:12px}.drop h2{margin:0 0 8px;font-size:20px}.drop p{margin:0 0 18px;color:var(--muted)}
+.primary,.ghost,.danger{border:0;border-radius:11px;padding:11px 16px;font-weight:700}.primary{background:var(--primary);color:#fff;box-shadow:0 7px 18px rgba(56,103,255,.22)}.ghost{background:#f1f4f9;color:#39465b}.danger{background:#fff0f0;color:#c74242}
+.filemeta{display:none;align-items:center;justify-content:space-between;padding:18px 20px;gap:14px}.filemeta.show{display:flex}.fileleft{display:flex;align-items:center;gap:12px;min-width:0}.filebadge{width:44px;height:44px;border-radius:12px;background:#eaf0ff;color:var(--primary);display:grid;place-items:center;font-weight:800}.filename{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.filesub{font-size:12px;color:var(--muted);margin-top:4px}
+.progressPanel{display:none;margin-top:18px;padding:24px}.progressPanel.show{display:block}.progressTop{display:flex;justify-content:space-between;gap:20px;align-items:center}.stage{font-weight:800}.percent{font-size:28px;font-weight:900}.progressbar{height:10px;background:#edf0f6;border-radius:99px;overflow:hidden;margin:17px 0 10px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--primary),#7892ff);border-radius:99px;transition:width .15s}.progressDetail{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.progressActions{margin-top:16px;display:flex;gap:10px}.error{display:none;margin-top:14px;padding:13px 15px;border-radius:12px;background:#fff2f2;color:#b83c3c;border:1px solid #ffd7d7}.error.show{display:block}
+.toolbar{display:none;margin:22px 0 14px;gap:12px;align-items:center;position:sticky;top:73px;z-index:15;padding:12px 0;background:rgba(245,247,251,.96);backdrop-filter:blur(12px)}.toolbar.show{display:flex}.search{flex:1;position:relative}.search input{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px 16px 13px 43px;outline:0}.search input:focus{border-color:#9cb0ff;box-shadow:0 0 0 3px #e8edff}.search span{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#9aa5b5}.select{border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px 14px;min-width:160px;outline:0}.count{color:var(--muted);font-size:13px;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}.empty{display:none;text-align:center;padding:60px 20px;color:var(--muted)}.empty.show{display:block}.results-mode .hero{display:none}.results-mode .main{padding-top:18px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 6px 22px rgba(31,45,71,.05);transition:.18s;cursor:pointer;min-width:0}.card:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(31,45,71,.1);border-color:#d7dff0}.cardhead{display:flex;justify-content:space-between;gap:10px;align-items:start;margin-bottom:14px}.cardtitle{font-weight:850;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sheet{font-size:11px;color:#5b6f9c;background:#eef3ff;padding:5px 8px;border-radius:99px;white-space:nowrap}.kv{display:grid;gap:9px}.kvrow{display:grid;grid-template-columns:86px 1fr;gap:9px;font-size:13px;min-width:0}.key{color:#8792a5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.val{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.more{font-size:12px;color:var(--muted);margin-top:12px}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.46);z-index:50;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.dialog{width:min(860px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.22)}.dialogHead{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:18px 22px;display:flex;justify-content:space-between;gap:15px;align-items:center}.dialogHead h3{margin:0;font-size:18px}.close{border:0;background:#f1f4f8;width:36px;height:36px;border-radius:50%;font-size:20px}.detailGrid{padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.detailItem{border:1px solid var(--line);border-radius:12px;padding:13px}.detailKey{font-size:12px;color:var(--muted);margin-bottom:6px}.detailVal{white-space:pre-wrap;word-break:break-word;font-weight:600}
+.detailVal[contenteditable="true"]{display:block;width:100%;min-height:38px;padding:9px 10px;border:1px solid #cbd6f5;border-radius:8px;background:#fbfcff;outline:none;font-weight:500}.detailVal[contenteditable="true"]:focus{border-color:var(--primary);box-shadow:0 0 0 3px #e8edff}.dialogFoot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:14px 20px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}.toast{position:fixed;right:20px;bottom:20px;background:#1d2636;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s;z-index:80}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:700px){.toolbar{top:61px}.main{padding:20px 14px 50px}.nav{padding:14px}.hero{display:block}.hero h1{font-size:26px}.filemeta{align-items:flex-start}.toolbar{flex-wrap:wrap}.select{width:100%}.detailGrid{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="nav"><div class="brand"><div class="logo">X</div>Excel 本地解析器</div><button class="ghost" id="clearBtn">清空数据</button></div></header>
+<main class="main">
+<section class="hero"><div><h1>Excel 数据，一眼看清</h1><p>本地解析 · 快速搜索 · 卡片浏览 · 点击查看完整详情</p></div></section>
+<section class="panel">
+<div class="drop" id="drop">
+<div class="bigicon">📊</div><h2>拖入 Excel 文件，或点击选择</h2><p>支持 XLSX、XLS、CSV。文件只在当前浏览器处理。</p>
+<button class="primary" id="chooseBtn">选择文件</button><input id="fileInput" type="file" hidden accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
+</div>
+<div class="filemeta" id="fileMeta"><div class="fileleft"><div class="filebadge">XLS</div><div><div class="filename" id="fileName"></div><div class="filesub" id="fileSize"></div></div></div><button class="danger" id="cancelBtn">取消解析</button></div>
+</section>
+<section class="panel progressPanel" id="progressPanel">
+<div class="progressTop"><div><div class="stage" id="stage">准备解析…</div><div class="filesub" id="stageSub">正在初始化</div></div><div class="percent" id="percent">0%</div></div>
+<div class="progressbar"><div class="bar" id="bar"></div></div>
+<div class="progressDetail"><span id="progressLeft">等待开始</span><span id="retryText"></span></div>
+<div class="progressActions"><button class="danger" id="cancelBtn2">取消解析</button></div>
+<div class="error" id="errorBox"></div>
+</section>
+<section class="toolbar" id="toolbar">
+<div class="search"><span>⌕</span><input id="searchInput" placeholder="搜索全部字段和内容…"></div>
+<select class="select" id="sheetSelect"><option value="__all">全部工作表</option></select>
+<div class="count" id="count">0 条</div><button class="primary" id="exportBtn" type="button">导出编辑后 Excel</button>
+</section>
+<div class="cards" id="cards"></div><div class="empty" id="empty">没有找到匹配的数据</div>
+</main>
+</div>
+<div class="modal" id="modal"><div class="dialog"><div class="dialogHead"><h3 id="modalTitle">详情</h3><button class="close" id="modalClose">×</button></div><div class="detailGrid" id="detailGrid"></div><div class="dialogFoot"><button class="ghost" id="editBtn" type="button">编辑详情</button><button class="ghost" id="cancelEditBtn" type="button" style="display:none">取消修改</button><button class="primary" id="saveEditBtn" type="button" style="display:none">保存修改</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ExcelJS/SheetJS is loaded from CDN. If offline, the page explains the cause. */
+const XLSX_URL="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+let xlsxReady=null, currentFile=null, allRows=[], sheets=[], cancelled=false, parseToken=0, activeDetailRow=null, detailOriginal={};
+
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2200)}
+function setProgress(p,stage,sub,left=""){p=Math.max(0,Math.min(100,p));$("bar").style.width=p+"%";$("percent").textContent=Math.round(p)+"%";$("stage").textContent=stage;$("stageSub").textContent=sub;$("progressLeft").textContent=left}
+function fmtSize(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB"}
+function loadXLSX(){
+ if(window.XLSX)return Promise.resolve(window.XLSX);
+ if(xlsxReady)return xlsxReady;
+ xlsxReady=new Promise((resolve,reject)=>{
+   const s=document.createElement("script");s.src=XLSX_URL;s.onload=()=>window.XLSX?resolve(window.XLSX):reject(new Error("Excel 解析引擎加载后不可用"));s.onerror=()=>reject(new Error("无法加载 Excel 解析引擎。请检查网络连接后重试。"));document.head.appendChild(s);
+ });return xlsxReady;
+}
+function readAsArrayBuffer(file){
+ return new Promise((resolve,reject)=>{
+   const r=new FileReader();
+   r.onprogress=e=>{if(e.lengthComputable)setProgress(8+(e.loaded/e.total)*27,"读取文件","正在读取二进制数据",fmtSize(e.loaded)+" / "+fmtSize(e.total))};
+   r.onerror=()=>reject(new Error("浏览器读取文件失败，文件可能被占用或损坏。"));
+   r.onabort=()=>reject(new DOMException("解析已取消","AbortError"));
+   r.onload=()=>resolve(r.result);r.readAsArrayBuffer(file);
+ });
+}
+function normalize(v){
+ if(v===null||v===undefined)return "";
+ if(v instanceof Date)return v.toLocaleString("zh-CN");
+ if(typeof v==="object"){try{return JSON.stringify(v)}catch{return String(v)}}
+ return String(v);
+}
+function rowsFromSheet(ws, sheetName, token){
+ const aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false});
+ if(!aoa.length)return [];
+ let headerIndex=0;
+ while(headerIndex<aoa.length && aoa[headerIndex].every(x=>String(x).trim()===""))headerIndex++;
+ if(headerIndex>=aoa.length)return [];
+ const rawHeaders=aoa[headerIndex];
+ const headers=rawHeaders.map((h,i)=>String(h||"").trim()||`字段 ${i+1}`);
+ const out=[];
+ for(let r=headerIndex+1;r<aoa.length;r++){
+   if(token!==parseToken||cancelled)throw new DOMException("解析已取消","AbortError");
+   const arr=aoa[r]||[];
+   const values={};let nonEmpty=false;
+   headers.forEach((h,i)=>{const v=normalize(arr[i]);values[h]=v;if(v!=="")nonEmpty=true});
+   if(nonEmpty)out.push({sheet:sheetName,rowNumber:r+1,values});
+ }
+ return out;
+}
+async function parseFile(file,attempt=1){
+ const token=++parseToken;cancelled=false;currentFile=file;
+ $("errorBox").classList.remove("show");$("retryText").textContent=attempt>1?`自动重试第 ${attempt-1} 次`:"";
+ $("fileMeta").classList.add("show");$("fileName").textContent=file.name;$("fileSize").textContent=fmtSize(file.size)+" · "+new Date(file.lastModified||Date.now()).toLocaleString("zh-CN");
+ $("progressPanel").classList.add("show");$("toolbar").classList.remove("show");$("cards").innerHTML="";$("empty").classList.remove("show");$("drop").style.display="";
+ try{
+   setProgress(3,"准备解析","正在加载本地解析引擎");
+   await loadXLSX(); if(cancelled||token!==parseToken)throw new DOMException("解析已取消","AbortError");
+   setProgress(8,"读取文件","准备读取 "+file.name);
+   const buf=await readAsArrayBuffer(file);
+   if(cancelled||token!==parseToken)throw new DOMException("解析已取消","AbortError");
+   setProgress(40,"解析工作表","正在识别工作表和表头");
+   await sleep(0);
+   const wb=XLSX.read(buf,{type:"array",cellDates:true});
+   sheets=wb.SheetNames.map(n=>({name:n,rows:0}));
+   allRows=[];
+   for(let i=0;i<wb.SheetNames.length;i++){
+     if(cancelled||token!==parseToken)throw new DOMException("解析已取消","AbortError");
+     const name=wb.SheetNames[i], ws=wb.Sheets[name];
+     setProgress(42+(i/Math.max(1,wb.SheetNames.length))*40,"解析工作表",`正在处理：${name}`,`${i+1} / ${wb.SheetNames.length} 个工作表`);
+     await sleep(0);
+     const rs=rowsFromSheet(ws,name,token);sheets[i].rows=rs.length;allRows.push(...rs);
+   }
+   if(!allRows.length)throw new Error("没有解析到有效数据。请确认第一行包含字段名，并检查工作表是否为空。");
+   setProgress(84,"建立搜索索引","正在整理字段和搜索数据");
+   await sleep(0);
+   sheets.forEach(s=>{});
+   buildSheetOptions();
+   setProgress(96,"生成卡片","正在准备展示数据");
+   await sleep(0);render();
+   document.body.classList.add("results-mode");setProgress(100,"解析完成",`共识别 ${allRows.length.toLocaleString()} 条记录`,`${sheets.length} 个工作表`);
+   $("cancelBtn").style.display="none";$("cancelBtn2").style.display="none";
+   // 解析完成后收起上传区和进度区，让结果区域成为主视图。
+   $("drop").style.display="none";
+   $("fileMeta").classList.remove("show");
+   $("progressPanel").classList.remove("show");
+   toast(`解析完成：${allRows.length.toLocaleString()} 条记录`);
+ }catch(e){
+   if(e&&e.name==="AbortError"){setProgress(0,"已取消","解析已由用户停止");$("cancelBtn").style.display="";$("cancelBtn2").style.display="";return}
+   const msg=e?.message||"未知错误";
+   $("errorBox").textContent=`解析失败：${msg}。系统将在 1 秒后自动重试（最多 3 次）。`;
+   $("errorBox").classList.add("show");
+   if(attempt<3){await sleep(1000);if(!cancelled&&token===parseToken)return parseFile(file,attempt+1)}
+   $("stage").textContent="解析失败";$("stageSub").textContent="请根据上方原因处理后重新选择文件";$("retryText").textContent="已达到自动重试上限";
+ }
+}
+function buildSheetOptions(){
+ $("sheetSelect").innerHTML='<option value="__all">全部工作表</option>'+sheets.map(s=>`<option value="${esc(s.name)}">${esc(s.name)}（${s.rows}）</option>`).join("");
+}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function getFiltered(){
+ const q=$("searchInput").value.trim().toLowerCase(), sh=$("sheetSelect").value;
+ return allRows.filter(r=>(sh==="__all"||r.sheet===sh)&&(!q||Object.entries(r.values).some(([k,v])=>(k+" "+v).toLowerCase().includes(q))));
+}
+function render(){
+ const rows=getFiltered();$("count").textContent=`${rows.length.toLocaleString()} 条`;
+ $("toolbar").classList.add("show");$("cards").innerHTML="";
+ if(!rows.length){$("empty").classList.add("show");return}
+ $("empty").classList.remove("show");
+ const frag=document.createDocumentFragment();
+ rows.slice(0,2000).forEach((r,idx)=>{
+   const keys=Object.keys(r.values), title=r.values[keys[0]]||`第 ${r.rowNumber} 行`;
+   const card=document.createElement("article");card.className="card";card.dataset.index=allRows.indexOf(r);
+   card.innerHTML=`<div class="cardhead"><div class="cardtitle" title="${esc(title)}">${esc(title)}</div><div class="sheet">${esc(r.sheet)}</div></div><div class="kv">${keys.slice(0,5).map(k=>`<div class="kvrow"><div class="key" title="${esc(k)}">${esc(k)}</div><div class="val" title="${esc(r.values[k])}">${esc(r.values[k])||"—"}</div></div>`).join("")}</div>${keys.length>5?`<div class="more">还有 ${keys.length-5} 个字段 · 点击查看详情</div>`:""}`;
+   card.onclick=()=>showDetail(r);frag.appendChild(card);
+ });
+ $("cards").appendChild(frag);
+ if(rows.length>2000){const more=document.createElement("div");more.className="more";more.style.gridColumn="1/-1";more.style.textAlign="center";more.textContent=`当前展示前 2000 条，共 ${rows.length.toLocaleString()} 条；请使用搜索缩小范围。`;$("cards").appendChild(more)}
+}
+function showDetail(r){
+ activeDetailRow=r; detailOriginal={...r.values};
+ $("modalTitle").textContent=`${r.sheet} · 第 ${r.rowNumber} 行`;
+ renderDetailFields(r.values,false);setDetailEditState(false);$("modal").classList.add("show");
+}
+function renderDetailFields(values,editable){
+ $("detailGrid").innerHTML=Object.entries(values).map(([k,v])=>`<div class="detailItem"><div class="detailKey">${esc(k)}</div><div class="detailVal" data-field="${esc(k)}">${esc(v)||""}</div></div>`).join("");
+ setDetailEditState(editable);
+}
+function setDetailEditState(editing){
+ $("editBtn").style.display=editing?"none":"";
+ $("cancelEditBtn").style.display=editing?"":"none";$("saveEditBtn").style.display=editing?"":"none";
+ $("detailGrid").querySelectorAll(".detailVal").forEach(el=>{el.contentEditable=editing?"true":"false";});
+}
+function collectDetailValues(){const values={};$("detailGrid").querySelectorAll(".detailVal").forEach(el=>values[el.dataset.field]=el.textContent);return values}
+function saveDetail(){
+ if(!activeDetailRow)return;
+ activeDetailRow.values=collectDetailValues();detailOriginal={...activeDetailRow.values};render();renderDetailFields(activeDetailRow.values,false);toast("详情修改已保存，可导出 Excel");
+}
+async function exportEditedExcel(){
+ if(!allRows.length){toast("请先解析 Excel 文件");return}
+ try{
+  const XLSX=await loadXLSX(),wb=XLSX.utils.book_new();
+  sheets.forEach(sh=>{
+   const rows=allRows.filter(r=>r.sheet===sh.name).sort((a,b)=>a.rowNumber-b.rowNumber);if(!rows.length)return;
+   const headers=Object.keys(rows[0].values),aoa=[headers,...rows.map(r=>headers.map(h=>r.values[h]??""))];
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),(sh.name||"工作表").slice(0,31));
+  });
+  const base=(currentFile?.name||"Excel数据").replace(/\.(xlsx|xls|csv)$/i,"");
+  XLSX.writeFile(wb,`${base}_编辑后.xlsx`);toast("已导出编辑后的 Excel 文件");
+ }catch(e){toast("导出失败："+(e?.message||"未知错误"))}
+}
+function cancel(){cancelled=true;parseToken++;$("cancelBtn").style.display="";$("cancelBtn2").style.display="";setProgress(0,"正在取消…","等待当前浏览器任务安全停止")}
+function clearAll(){document.body.classList.remove("results-mode");cancelled=true;parseToken++;currentFile=null;allRows=[];sheets=[];$("cards").innerHTML="";$("toolbar").classList.remove("show");$("progressPanel").classList.remove("show");$("fileMeta").classList.remove("show");$("drop").style.display="";$("fileInput").value="";$("errorBox").classList.remove("show");$("cancelBtn").style.display="";$("cancelBtn2").style.display="";$("empty").classList.remove("show");toast("已清空")}
+$("chooseBtn").onclick=()=> $("fileInput").click();
+$("fileInput").onchange=e=>{const f=e.target.files?.[0];if(f){$("drop").style.display="";parseFile(f)}};
+$("cancelBtn").onclick=cancel;$("cancelBtn2").onclick=cancel;$("clearBtn").onclick=clearAll;
+["dragenter","dragover"].forEach(ev=>$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.remove("drag")}));
+$("drop").addEventListener("drop",e=>{const f=e.dataTransfer.files?.[0];if(f){$("drop").style.display="";parseFile(f)}});
+$("searchInput").oninput=render;$("sheetSelect").onchange=render;
+$("editBtn").onclick=()=>setDetailEditState(true);
+$("cancelEditBtn").onclick=()=>{if(activeDetailRow)renderDetailFields(detailOriginal,false)};
+$("saveEditBtn").onclick=saveDetail;$("exportBtn").onclick=exportEditedExcel;
+$("modalClose").onclick=()=>$("modal").classList.remove("show");$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.remove("show")};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("modal").classList.remove("show")});
+</script>
+</body>
+</html>

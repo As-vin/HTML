@@ -1,0 +1,724 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kafka 可视化调试工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: #f5f7fa;
+            padding: 30px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #165DFF;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: inline-block;
+            width: 110px;
+            font-weight: 500;
+            color: #333;
+        }
+        input[type="text"], input[type="number"], textarea, select {
+            width: 500px;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
+            border-color: #165DFF;
+            box-shadow: 0 0 0 2px rgba(22,93,255,0.1);
+        }
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        /* 按钮样式（明显易识别） */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .btn-primary {
+            background: #165DFF;
+            color: #fff;
+        }
+        .btn-success {
+            background: #00B42A;
+            color: #fff;
+        }
+        .btn-warning {
+            background: #FF7D00;
+            color: #fff;
+        }
+        .btn-danger {
+            background: #F53F3F;
+            color: #fff;
+        }
+        .btn-default {
+            background: #f5f5f5;
+            color: #333;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .history-address {
+            margin-top: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 10px;
+            width: 500px;
+        }
+        .history-item {
+            padding: 8px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 5px;
+        }
+        .history-item:hover {
+            background: #f0f7ff;
+        }
+        .history-item.active {
+            background: #e8f4ff;
+            color: #165DFF;
+            font-weight: 500;
+        }
+        .table-container {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table th, table td {
+            padding: 12px 15px;
+            border: 1px solid #eee;
+            text-align: left;
+        }
+        table th {
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 500;
+        }
+        table tr:hover {
+            background: #f9f9f9;
+        }
+        .empty-tip {
+            text-align: center;
+            padding: 50px 0;
+            color: #999;
+            font-size: 14px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #165DFF;
+        }
+        .msg-content {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            max-height: 100px;
+            overflow-y: auto;
+            font-size: 13px;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+        .alert-success {
+            background: #e8f8e8;
+            color: #00B42A;
+            border: 1px solid #d1f0d1;
+        }
+        .alert-error {
+            background: #fff2f0;
+            color: #F53F3F;
+            border: 1px solid #ffd9d0;
+        }
+        .alert-info {
+            background: #e8f4ff;
+            color: #165DFF;
+            border: 1px solid #c9e0fc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Kafka 可视化调试工具</h1>
+        <p class="subtitle">一站式 Kafka 连接测试、Topic 管理、消息调试平台</p>
+
+        <!-- 提示框 -->
+        <div id="alertBox" class="alert"></div>
+
+        <!-- 1. Kafka连接配置区 -->
+        <div class="section">
+            <h3>📌 Kafka 连接配置</h3>
+            <div class="form-group">
+                <label>Broker 地址：</label>
+                <input type="text" id="brokersInput" placeholder="例如：192.168.0.100:9092 或 192.168.1.100:9092,192.168.1.101:9092">
+            </div>
+            <!-- 历史地址记忆 -->
+            <div id="historyAddress" class="history-address" style="margin-left: 102px; display: none;"></div>
+            <!-- 核心操作按钮（明显样式） -->
+            <div style="margin-left: 102px;">
+                <button class="btn btn-primary" id="testConnBtn">测试连接</button>
+                <button class="btn btn-success" id="confirmConnBtn">确定连接（加载Topic）</button>
+                <button class="btn btn-warning" id="clearHistoryBtn">清空记忆地址</button>
+                <button class="btn btn-default" id="clearInputBtn">清空输入</button>
+            </div>
+        </div>
+
+        <!-- 2. Topic列表区（连接成功后显示） -->
+        <div class="section" id="topicSection" style="display: none;">
+            <h3>📋 Topic 列表</h3>
+            <div id="topicEmptyTip" class="empty-tip">暂无 Topic 数据</div>
+            <div class="table-container" id="topicTable" style="display: none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th width="80">序号</th>
+                            <th>Topic 名称</th>
+                            <th width="200">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topicTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. 消息消费调试区（连接成功后显示） -->
+        <div class="section" id="consumeSection" style="display: none;">
+            <h3>📥 消息消费调试</h3>
+            <div class="form-group">
+                <label>选择 Topic：</label>
+                <select id="consumeTopicSelect">
+                    <option value="">请选择Topic</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>消费条数：</label>
+                <input type="number" id="msgCountInput" value="10" min="1" max="1000">
+            </div>
+            <div class="form-group">
+                <label>消费位置：</label>
+                <select id="offsetResetSelect">
+                    <option value="earliest">从头消费</option>
+                    <option value="latest">最新消息</option>
+                </select>
+            </div>
+            <!-- 消费操作按钮 -->
+            <div style="margin-left: 102px;">
+                <button class="btn btn-success" id="consumeBtn">开始消费</button>
+                <button class="btn btn-default" id="clearConsumeBtn">清空数据</button>
+            </div>
+            <!-- 消费结果 -->
+            <div id="consumeEmptyTip" class="empty-tip" style="display: none;">该 Topic 暂无消息数据</div>
+            <div class="table-container" id="consumeTable" style="display: none; margin-top: 20px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th width="80">序号</th>
+                            <th width="100">Key</th>
+                            <th>Value（消息内容）</th>
+                            <th width="80">分区</th>
+                            <th width="100">偏移量</th>
+                        </tr>
+                    </thead>
+                    <tbody id="consumeTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. 消息发送调试区（连接成功后显示） -->
+        <div class="section" id="sendSection" style="display: none;">
+            <h3>📤 消息发送调试</h3>
+            <div class="form-group">
+                <label>选择 Topic：</label>
+                <select id="sendTopicSelect">
+                    <option value="">请选择Topic</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>消息 Key：</label>
+                <input type="text" id="msgKeyInput" placeholder="可选，消息的Key值">
+            </div>
+            <div class="form-group">
+                <label>指定分区：</label>
+                <input type="number" id="partitionInput" placeholder="可选，不填自动分配" min="0">
+            </div>
+            <div class="form-group">
+                <label>消息内容：</label>
+                <textarea id="msgValueInput" placeholder="支持JSON格式，例如：{&quot;name&quot;:&quot;test&quot;,&quot;age&quot;:18}"></textarea>
+            </div>
+            <!-- 发送操作按钮 -->
+            <div style="margin-left: 102px;">
+                <button class="btn btn-warning" id="templateBtn">测试模板</button>
+                <button class="btn btn-success" id="sendBtn">发送消息</button>
+                <button class="btn btn-default" id="clearSendBtn">清空表单</button>
+            </div>
+        </div>
+
+        <!-- 加载中提示 -->
+        <div id="loadingDiv" class="loading">
+            <p>处理中，请稍候...</p>
+        </div>
+    </div>
+
+    <script src="axios.min.js"></script>
+    <script>
+        // ========== 全局变量 ==========
+        let addressHistory = [];
+        let topicList = [];
+        let isLoading = false;
+
+        // ========== 页面加载初始化 ==========
+        window.onload = function() {
+            // 加载历史地址
+            loadAddressHistory();
+            // 绑定按钮事件
+            bindEvents();
+        };
+
+        // ========== 工具函数 ==========
+        // 显示提示框
+        function showAlert(message, type = 'info') {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type}`;
+            alertBox.style.display = 'block';
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 3000);
+        }
+
+        // 显示/隐藏加载状态
+        function setLoading(show) {
+            isLoading = show;
+            document.getElementById('loadingDiv').style.display = show ? 'block' : 'none';
+            // 禁用/启用所有按钮
+            const allBtns = document.querySelectorAll('.btn');
+            allBtns.forEach(btn => {
+                btn.disabled = show;
+            });
+        }
+
+        // 保存地址到本地存储
+        function saveAddressToHistory(address) {
+            if (!address || address.trim() === '') return;
+            // 去重
+            if (!addressHistory.includes(address)) {
+                addressHistory.unshift(address);
+                if (addressHistory.length > 10) addressHistory.pop();
+                localStorage.setItem('kafka_address_history', JSON.stringify(addressHistory));
+            }
+            // 保存最后使用的地址
+            localStorage.setItem('kafka_last_address', address);
+            // 更新页面显示
+            renderAddressHistory();
+        }
+
+        // 加载历史地址
+        function loadAddressHistory() {
+            const historyStr = localStorage.getItem('kafka_address_history');
+            if (historyStr) {
+                addressHistory = JSON.parse(historyStr);
+                renderAddressHistory();
+            }
+            // 填充最后一次使用的地址
+            const lastAddress = localStorage.getItem('kafka_last_address');
+            if (lastAddress) {
+                document.getElementById('brokersInput').value = lastAddress;
+            }
+        }
+
+        // 渲染历史地址列表
+        function renderAddressHistory() {
+            const historyDiv = document.getElementById('historyAddress');
+            if (addressHistory.length === 0) {
+                historyDiv.style.display = 'none';
+                return;
+            }
+            
+            historyDiv.style.display = 'block';
+            historyDiv.innerHTML = '';
+            addressHistory.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `history-item ${item === document.getElementById('brokersInput').value ? 'active' : ''}`;
+                div.textContent = item;
+                div.onclick = function() {
+                    document.getElementById('brokersInput').value = item;
+                    renderAddressHistory(); // 刷新选中状态
+                };
+                historyDiv.appendChild(div);
+            });
+        }
+
+        // 渲染Topic列表
+        function renderTopicList(topics) {
+            topicList = topics;
+            const topicSection = document.getElementById('topicSection');
+            const topicEmptyTip = document.getElementById('topicEmptyTip');
+            const topicTable = document.getElementById('topicTable');
+            const topicTableBody = document.getElementById('topicTableBody');
+            const consumeTopicSelect = document.getElementById('consumeTopicSelect');
+            const sendTopicSelect = document.getElementById('sendTopicSelect');
+
+            // 显示Topic区域
+            topicSection.style.display = 'block';
+            document.getElementById('consumeSection').style.display = 'block';
+            document.getElementById('sendSection').style.display = 'block';
+
+            if (topics.length === 0) {
+                topicEmptyTip.style.display = 'block';
+                topicTable.style.display = 'none';
+                return;
+            }
+
+            // 渲染Topic表格
+            topicEmptyTip.style.display = 'none';
+            topicTable.style.display = 'block';
+            topicTableBody.innerHTML = '';
+            
+            // 渲染Topic下拉框
+            consumeTopicSelect.innerHTML = '<option value="">请选择Topic</option>';
+            sendTopicSelect.innerHTML = '<option value="">请选择Topic</option>';
+
+            topics.forEach((topic, index) => {
+                // 表格行
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${topic}</td>
+                    <td>
+                        <button class="btn btn-default" onclick="viewTopicDetail('${topic}')">查看详情</button>
+                        <button class="btn btn-default" onclick="selectTopicForConsume('${topic}')">消费</button>
+                        <button class="btn btn-default" onclick="selectTopicForSend('${topic}')">发送</button>
+                    </td>
+                `;
+                topicTableBody.appendChild(tr);
+
+                // 下拉框选项
+                const option1 = document.createElement('option');
+                option1.value = topic;
+                option1.textContent = topic;
+                consumeTopicSelect.appendChild(option1);
+
+                const option2 = document.createElement('option');
+                option2.value = topic;
+                option2.textContent = topic;
+                sendTopicSelect.appendChild(option2);
+            });
+        }
+
+        // ========== 事件绑定 ==========
+        function bindEvents() {
+            // 测试连接按钮
+            document.getElementById('testConnBtn').onclick = testConnection;
+            // 确定连接按钮
+            document.getElementById('confirmConnBtn').onclick = confirmConnection;
+            // 清空记忆地址按钮
+            document.getElementById('clearHistoryBtn').onclick = clearAddressHistory;
+            // 清空输入按钮
+            document.getElementById('clearInputBtn').onclick = function() {
+                document.getElementById('brokersInput').value = '';
+                renderAddressHistory();
+            };
+            // 开始消费按钮
+            document.getElementById('consumeBtn').onclick = consumeMessages;
+            // 清空消费数据按钮
+            document.getElementById('clearConsumeBtn').onclick = function() {
+                document.getElementById('consumeTable').style.display = 'none';
+                document.getElementById('consumeEmptyTip').style.display = 'none';
+                document.getElementById('consumeTableBody').innerHTML = '';
+            };
+            // 测试模板按钮
+            document.getElementById('templateBtn').onclick = function() {
+                document.getElementById('msgKeyInput').value = `test-key-${Date.now()}`;
+                document.getElementById('msgValueInput').value = JSON.stringify({
+                    test: true,
+                    timestamp: new Date().toLocaleString(),
+                    content: 'Kafka可视化工具测试消息'
+                }, null, 2);
+                showAlert('已填充测试消息模板', 'info');
+            };
+            // 发送消息按钮
+            document.getElementById('sendBtn').onclick = sendMessage;
+            // 清空发送表单按钮
+            document.getElementById('clearSendBtn').onclick = function() {
+                document.getElementById('msgKeyInput').value = '';
+                document.getElementById('msgValueInput').value = '';
+                document.getElementById('partitionInput').value = '';
+            };
+            // 地址输入框变化时刷新历史选中状态
+            document.getElementById('brokersInput').oninput = renderAddressHistory;
+        }
+
+        // ========== 核心业务逻辑 ==========
+        // 测试连接
+        function testConnection() {
+            const brokers = document.getElementById('brokersInput').value.trim();
+            if (!brokers) {
+                showAlert('请输入有效的Kafka Broker地址', 'error');
+                return;
+            }
+
+            setLoading(true);
+            axios.post('http://192.168.0.100:18081/api/kafka/test-connection', { brokers })
+                .then(res => {
+                    setLoading(false);
+                    if (res.data.success) {
+                        showAlert(res.data.message, 'success');
+                        saveAddressToHistory(brokers);
+                    } else {
+                        showAlert(res.data.message, 'error');
+                    }
+                })
+                .catch(err => {
+                    setLoading(false);
+                    showAlert(`连接失败：${err.message || '后端服务未启动'}`, 'error');
+                });
+        }
+
+        // 确定连接（加载Topic）
+        function confirmConnection() {
+            const brokers = document.getElementById('brokersInput').value.trim();
+            if (!brokers) {
+                showAlert('请输入有效的Kafka Broker地址', 'error');
+                return;
+            }
+
+            setLoading(true);
+            axios.post('http://192.168.0.100:18081/api/kafka/topics', { brokers })
+                .then(res => {
+                    setLoading(false);
+                    if (res.data.success) {
+                        renderTopicList(res.data.data);
+                        showAlert(`连接成功！共加载 ${res.data.data.length} 个Topic`, 'success');
+                        saveAddressToHistory(brokers);
+                    } else {
+                        showAlert(res.data.message, 'error');
+                    }
+                })
+                .catch(err => {
+                    setLoading(false);
+                    showAlert(`连接失败：${err.message || '后端服务未启动'}`, 'error');
+                });
+        }
+
+        // 清空历史地址
+        function clearAddressHistory() {
+            if (confirm('确定要清空所有记忆的Kafka地址吗？')) {
+                addressHistory = [];
+                localStorage.removeItem('kafka_address_history');
+                localStorage.removeItem('kafka_last_address');
+                document.getElementById('brokersInput').value = '';
+                renderAddressHistory();
+                showAlert('已清空地址记忆', 'success');
+            }
+        }
+
+        // 消费消息
+        function consumeMessages() {
+            const brokers = document.getElementById('brokersInput').value.trim();
+            const topic = document.getElementById('consumeTopicSelect').value;
+            const msgCount = parseInt(document.getElementById('msgCountInput').value) || 10;
+            const autoOffsetReset = document.getElementById('offsetResetSelect').value;
+
+            if (!brokers) {
+                showAlert('请先输入并连接Kafka地址', 'error');
+                return;
+            }
+            if (!topic) {
+                showAlert('请选择要消费的Topic', 'error');
+                return;
+            }
+
+            setLoading(true);
+            axios.post('http://192.168.0.100:18081/api/kafka/consume', {
+                brokers, topic, msgCount, autoOffsetReset
+            }).then(res => {
+                setLoading(false);
+                const consumeTable = document.getElementById('consumeTable');
+                const consumeEmptyTip = document.getElementById('consumeEmptyTip');
+                const consumeTableBody = document.getElementById('consumeTableBody');
+
+                if (res.data.success) {
+                    const messages = res.data.data;
+                    if (messages.length === 0) {
+                        consumeTable.style.display = 'none';
+                        consumeEmptyTip.style.display = 'block';
+                        showAlert('未消费到消息', 'info');
+                    } else {
+                        consumeEmptyTip.style.display = 'none';
+                        consumeTable.style.display = 'block';
+                        consumeTableBody.innerHTML = '';
+
+                        messages.forEach((msg, index) => {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td>${msg.index}</td>
+                                <td>${msg.key || '-'}</td>
+                                <td><div class="msg-content">${JSON.stringify(msg.value, null, 2)}</div></td>
+                                <td>${msg.partition}</td>
+                                <td>${msg.offset}</td>
+                            `;
+                            consumeTableBody.appendChild(tr);
+                        });
+                        showAlert(`成功消费 ${messages.length} 条消息`, 'success');
+                    }
+                } else {
+                    showAlert(res.data.message, 'error');
+                }
+            }).catch(err => {
+                setLoading(false);
+                showAlert(`消费失败：${err.message}`, 'error');
+            });
+        }
+
+        // 发送消息
+        function sendMessage() {
+            const brokers = document.getElementById('brokersInput').value.trim();
+            const topic = document.getElementById('sendTopicSelect').value;
+            const key = document.getElementById('msgKeyInput').value.trim();
+            const value = document.getElementById('msgValueInput').value.trim();
+            const partition = document.getElementById('partitionInput').value ? parseInt(document.getElementById('partitionInput').value) : null;
+
+            if (!brokers) {
+                showAlert('请先输入并连接Kafka地址', 'error');
+                return;
+            }
+            if (!topic) {
+                showAlert('请选择要发送的Topic', 'error');
+                return;
+            }
+            if (!value) {
+                showAlert('消息内容不能为空', 'error');
+                return;
+            }
+
+            setLoading(true);
+            axios.post('http://192.168.0.100:18081/api/kafka/send', {
+                brokers, topic, key, value, partition
+            }).then(res => {
+                setLoading(false);
+                if (res.data.success) {
+                    showAlert(`消息发送成功！分区：${res.data.data.partition}，偏移量：${res.data.data.offset}`, 'success');
+                } else {
+                    showAlert(res.data.message, 'error');
+                }
+            }).catch(err => {
+                setLoading(false);
+                showAlert(`发送失败：${err.message}`, 'error');
+            });
+        }
+
+        // ========== 辅助函数 ==========
+        // 查看Topic详情
+        function viewTopicDetail(topic) {
+            const brokers = document.getElementById('brokersInput').value.trim();
+            if (!brokers) {
+                showAlert('请先连接Kafka地址', 'error');
+                return;
+            }
+
+            setLoading(true);
+            axios.post('http://192.168.0.100:18081/api/kafka/topic/detail', { brokers, topic })
+                .then(res => {
+                    setLoading(false);
+                    if (res.data.success) {
+                        const detail = res.data.data;
+                        let detailHtml = `<h4>Topic：${detail.name}</h4>`;
+                        detailHtml += `<p>分区数：${detail.partitionCount} | 副本数：${detail.replicationFactor}</p>`;
+                        detailHtml += '<table style="margin-top: 10px;"><thead><tr><th>分区ID</th><th>Leader节点</th><th>副本节点</th><th>ISR节点</th></tr></thead><tbody>';
+                        
+                        detail.partitions.forEach(part => {
+                            detailHtml += `
+                                <tr>
+                                    <td>${part.partition}</td>
+                                    <td>${part.leader}</td>
+                                    <td>${part.replicas.join(',')}</td>
+                                    <td>${part.inSyncReplicas.join(',')}</td>
+                                </tr>
+                            `;
+                        });
+                        detailHtml += '</tbody></table>';
+                        
+                        alert(detailHtml); // 简单弹窗展示详情
+                    } else {
+                        showAlert(res.data.message, 'error');
+                    }
+                })
+                .catch(err => {
+                    setLoading(false);
+                    showAlert(`获取详情失败：${err.message}`, 'error');
+                });
+        }
+
+        // 选择Topic用于消费
+        function selectTopicForConsume(topic) {
+            document.getElementById('consumeTopicSelect').value = topic;
+            showAlert(`已选择消费Topic：${topic}`, 'info');
+        }
+
+        // 选择Topic用于发送
+        function selectTopicForSend(topic) {
+            document.getElementById('sendTopicSelect').value = topic;
+            showAlert(`已选择发送Topic：${topic}`, 'info');
+        }
+    </script>
+</body>
+</html>
